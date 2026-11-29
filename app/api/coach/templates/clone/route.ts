@@ -131,8 +131,22 @@ export async function POST(req: NextRequest) {
       await admin.from('autoflow_template_steps').insert(stepRows)
     }
   } else if (tbl === 'forms') {
-    // Forms use a JSON `fields` / `sections` column (already on the row)
-    // so the spread above already cloned the structure. Nothing extra needed.
+    // Forms keep their questions in a child table, not a JSON column on the
+    // row — without this the copy came out with zero questions.
+    const { data: questions } = await admin
+      .from('form_questions')
+      .select('label, type, options, required, order_index, description')
+      .eq('form_id', source_id)
+      .order('order_index')
+    if (questions?.length) {
+      const { error: qError } = await admin
+        .from('form_questions')
+        .insert(questions.map((q) => ({ ...q, form_id: inserted.id })))
+      if (qError) {
+        await admin.from('forms').delete().eq('id', inserted.id)
+        return Response.json({ error: `Failed to copy questions: ${qError.message}` }, { status: 500 })
+      }
+    }
   }
 
   return Response.json({ id: inserted.id })

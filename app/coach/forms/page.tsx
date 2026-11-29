@@ -6,6 +6,7 @@ import FormTemplates from './FormTemplates'
 import JotFormImport from './JotFormImport'
 import PasteImport from './PasteImport'
 import DeleteFormButton from './DeleteFormButton'
+import DuplicateFormButton from './DuplicateFormButton'
 import OrgFormCopyButton from './OrgFormCopyButton'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -186,6 +187,7 @@ export default async function CoachFormsPage() {
                 >
                   Edit
                 </a>
+                <DuplicateFormButton formId={form.id} />
                 <DeleteFormButton formId={form.id} formName={form.title} />
               </div>
             </div>
