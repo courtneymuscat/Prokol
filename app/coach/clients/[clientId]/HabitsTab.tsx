@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import IconPicker from '@/app/components/IconPicker'
 
 type Habit = {
   id: string
@@ -190,12 +191,10 @@ export default function HabitsTab({ clientId }: { clientId: string }) {
             </div>
             <div className="space-y-3">
               <div className="flex gap-2">
-                <input
-                  type="text"
+                <IconPicker
                   value={editForm.icon}
-                  onChange={(e) => setEditForm((f) => ({ ...f, icon: e.target.value }))}
-                  placeholder="🎯"
-                  className="w-14 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(icon) => setEditForm((f) => ({ ...f, icon }))}
+                  className="w-24 flex-shrink-0"
                 />
                 <input
                   type="text"
@@ -282,12 +281,10 @@ export default function HabitsTab({ clientId }: { clientId: string }) {
 
             <div className="space-y-3">
               <div className="flex gap-2">
-                <input
-                  type="text"
+                <IconPicker
                   value={form.icon}
-                  onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))}
-                  placeholder="🎯"
-                  className="w-14 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(icon) => setForm((f) => ({ ...f, icon }))}
+                  className="w-24 flex-shrink-0"
                 />
                 <input
                   type="text"

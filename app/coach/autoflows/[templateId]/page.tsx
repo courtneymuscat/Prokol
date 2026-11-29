@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { OrgPublisherBanner, CopiedFromOrgSubtitle } from '@/app/components/OrgTemplateBanner'
 import type { OrgTemplateContext } from '@/lib/org'
 import DeleteTemplateDialog from '@/app/components/DeleteTemplateDialog'
+import IconPicker from '@/app/components/IconPicker'
 import ProgramLinkPanel from './ProgramLinkPanel'
 import { type PathKey, PATH_KEYS, PATH_LABELS, isPerPathObject } from '@/lib/autoflowPaths'
 import { URGENT_KEYWORDS, NORMAL_KEYWORDS, FLAG_CATEGORY_LABELS, type QuestionFlag, type FlagCondition, type FlagSeverity, type FlagOperator, type FlagCategory } from '@/lib/checkinFlags'
@@ -1902,12 +1903,7 @@ export default function AutoflowTemplatePage({ params }: { params: Promise<{ tem
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div className="col-span-2 sm:col-span-1">
                           <label className="block text-[11px] text-gray-500 mb-1">Icon</label>
-                          <input
-                            value={v.icon}
-                            onChange={e => set({ ...v, icon: e.target.value })}
-                            className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-center focus:outline-none"
-                            maxLength={4}
-                          />
+                          <IconPicker value={v.icon} onChange={icon => set({ ...v, icon })} />
                         </div>
                         <div className="col-span-2 sm:col-span-1">
                           <label className="block text-[11px] text-gray-500 mb-1">Name</label>
