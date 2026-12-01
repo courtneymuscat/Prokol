@@ -60,7 +60,7 @@ const COACHING_TIERS = [
     title: 'The Full Reset',
     price: '$2,997',
     priceNote: 'AUD upfront, or 3 payments of $1,049',
-    desc: '12 weeks of 1:1 coaching to find what’s driving how you feel and fix it at the source. Your bloods, symptoms and food log are read together, then we build and adjust your plan week by week.',
+    desc: '12 weeks of 1:1 coaching to find what may be contributing to how you feel, and work on it. Your bloods, symptoms and food log are read together, then we build and adjust your plan week by week.',
     points: [
       'Full blood panel (bloods order included in pricing), read through a nutrition lens',
       'Intake form, symptom analysis and 5-day food log reviewed together',
