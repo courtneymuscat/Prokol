@@ -171,12 +171,23 @@ export default async function MorePage() {
   const visibleItems = items.filter(i => i.show)
 
   return (
-    <div className="min-h-screen bg-black/60 flex flex-col justify-end">
-      {/* Tap above sheet to dismiss */}
-      <Link href="/dashboard" className="flex-1 min-h-[100px]" aria-label="Close" />
+    // Fixed to the visible viewport, not min-h-screen. The bottom nav shows
+    // on /more and appends a 64px spacer, so a full-height page was always
+    // 64px taller than the screen — you had to scroll to reach the last row,
+    // which the nav was sitting on top of anyway. 100dvh keeps it honest on
+    // iOS, where 100vh counts the area behind the address bar.
+    <div
+      className="fixed inset-0 z-50 bg-black/60 flex flex-col justify-end overflow-hidden"
+      style={{ height: '100dvh' }}
+    >
+      {/* Tap above sheet to dismiss. Shrinks to nothing rather than forcing
+          the sheet off-screen when every item is showing on a short phone. */}
+      <Link href="/dashboard" className="flex-1 min-h-0" aria-label="Close" />
 
       {/* Sheet */}
-      <div className="bg-white rounded-t-[28px] shadow-2xl overflow-hidden">
+      {/* max-h-full so an unusually short screen scrolls the sheet itself
+          rather than clipping the last row off. */}
+      <div className="bg-white rounded-t-[28px] shadow-2xl max-h-full overflow-y-auto">
         {/* Handle + header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-4">
           <h2 className="text-lg font-bold text-gray-900">More</h2>
@@ -201,7 +212,7 @@ export default async function MorePage() {
                 key={item.href + item.label}
                 href={item.href}
                 className={[
-                  'flex flex-col items-center justify-center gap-2 py-6 px-3 hover:bg-gray-50 active:bg-gray-100 transition-colors',
+                  'flex flex-col items-center justify-center gap-1.5 py-5 px-3 hover:bg-gray-50 active:bg-gray-100 transition-colors',
                   !isRightEdge ? 'border-r border-gray-100' : '',
                   !isLastRow ? 'border-b border-gray-100' : '',
                 ].join(' ')}
@@ -213,8 +224,11 @@ export default async function MorePage() {
           })}
           {/* Fill empty grid cells in last row */}
           {visibleItems.length % 3 !== 0 &&
-            Array.from({ length: 3 - (visibleItems.length % 3) }).map((_, i) => (
-              <div key={`empty-${i}`} className="border-t border-gray-100 bg-gray-50" />
+            Array.from({ length: 3 - (visibleItems.length % 3) }).map((_, i, arr) => (
+              <div
+                key={`empty-${i}`}
+                className={`bg-gray-50 ${i < arr.length - 1 ? 'border-r border-gray-100' : ''}`}
+              />
             ))}
         </div>
 
