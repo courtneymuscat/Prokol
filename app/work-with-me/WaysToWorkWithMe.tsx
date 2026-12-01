@@ -19,6 +19,12 @@ const BUBBLES: { key: ServiceKey; label: string }[] = [
   { key: 'consulting', label: 'Food Business Consulting' },
 ]
 
+// The Bloodwork Guide, published at a fixed path and uploaded with upsert,
+// so replacing the manual later keeps this link working rather than
+// stranding it on an old timestamped file.
+const BLOODWORK_GUIDE_URL: string =
+  'https://tvhqawxuowkzmhfokuzv.supabase.co/storage/v1/object/public/coach-resources/45e9bfbf-6d17-4225-9482-72ed021836ed/public/bloodwork-guide.pdf'
+
 const COACHING_TIERS = [
   {
     tag: 'One-off · no ongoing commitment',
@@ -37,13 +43,13 @@ const COACHING_TIERS = [
     service: '1:1 Coaching — Nutrition Plan',
   },
   {
-    tag: 'One-off · bloods included',
+    tag: 'One-off · bloods ordered and included',
     title: 'Blood Analysis + Plan',
     price: '$1,097',
     priceNote: 'AUD, one-off, paid upfront',
     desc: 'Your bloods, symptoms and food log read together through a nutrition lens, explained on a results call, with a plan built around what we find.',
     points: [
-      'Full blood panel (bloods included), ordered for you with a Bloodwork Manual on how to prepare',
+      'Full blood panel — I order them for you and the cost is included in your price, with a Bloodwork Manual on how to prepare',
       'Everything in the Nutrition Plan — intake, symptom analysis and 5-day food log reviewed together',
       'A results call once your bloods are in (I need 1 to 2 business days with them first)',
       'Your plan in the Prokol app 2 to 3 business days after the call',
@@ -62,7 +68,7 @@ const COACHING_TIERS = [
     priceNote: 'AUD upfront, or 3 payments of $1,049',
     desc: '12 weeks of 1:1 coaching to find what may be contributing to how you feel, and work on it. Your bloods, symptoms and food log are read together, then we build and adjust your plan week by week.',
     points: [
-      'Full blood panel (bloods order included in pricing), read through a nutrition lens',
+      'Full blood panel — I order them for you and the cost is included in your price, read through a nutrition lens',
       'Intake form, symptom analysis and 5-day food log reviewed together',
       'Strategy call around day 8 to 10 (once results are in), then your plan 2 to 3 business days later',
       'Weekly 30-minute calls, with a written summary after each one',
@@ -117,7 +123,7 @@ const COMPARE_COLUMNS = ['Nutrition Plan', 'Blood Analysis + Plan', 'The Full Re
 const COMPARE_ROWS: { label: string; cells: string[] }[] = [
   { label: 'Price', cells: ['$397', '$1,097', '$2,997', '$497 / mo'] },
   { label: 'Format', cells: ['One-off, paid upfront', 'One-off, bloods included', '12 weeks, 1 or 3 payments', 'Monthly, 14 days’ notice'] },
-  { label: 'Bloods', cells: ['Not included', 'Included in the fee', 'Included in the pricing', 'Retest can be added'] },
+  { label: 'Bloods', cells: ['Not included', 'Ordered for you, cost included', 'Ordered for you, cost included', 'Retest can be added'] },
   { label: 'Live calls', cells: ['1 consult call', '1 results call', 'Weekly, 30 min', 'Fortnightly, 30 min'] },
   { label: 'Weekly check-ins', cells: ['Not included', 'Not included', 'In by Monday, feedback Tuesday', 'In by Monday, feedback Tuesday'] },
   { label: 'Messaging access', cells: ['Not included', 'Not included', 'In app, within 2 business days', 'In app, within 2 business days'] },
@@ -566,6 +572,39 @@ export default function WaysToWorkWithMe() {
                   <span className="font-bold" style={{ color: INK }}>Start one-off, upgrade later.</span>{' '}
                   Begin with a Nutrition Plan or Blood Analysis + Plan, then upgrade to the Full Reset within 3 weeks and your one-off fee comes off the Reset price.
                 </p>
+              </div>
+
+              {/* Already have bloods */}
+              <div
+                className="mt-4 rounded-2xl px-6 py-5 flex items-start gap-3"
+                style={{ background: '#fff', border: `1px dashed ${BERRY}` }}
+              >
+                <svg className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: BERRY }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <div>
+                  <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
+                    <span className="font-bold" style={{ color: INK }}>Rather get your own bloods done first?</span>{' '}
+                    My Bloodwork Guide walks you through how to prepare — what to stop taking and when, fasting, and where
+                    you need to be in your cycle for your hormone markers to mean anything. Bloods done without that prep
+                    often can&apos;t be read properly, and you end up paying for them twice.
+                  </p>
+                  <p className="text-sm leading-relaxed mt-2" style={{ color: INK_SOFT }}>
+                    Come to me with recent bloods done that way and{' '}
+                    <span className="font-semibold" style={{ color: INK }}>the cost of the bloods comes off your price.</span>
+                  </p>
+                  {BLOODWORK_GUIDE_URL && (
+                    <a
+                      href={BLOODWORK_GUIDE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block mt-3 px-5 py-2.5 rounded-full text-xs font-bold transition-opacity hover:opacity-90"
+                      style={{ background: BERRY, color: '#fff' }}
+                    >
+                      Download the Bloodwork Guide
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Add-ons */}
