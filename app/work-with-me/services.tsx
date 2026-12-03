@@ -361,7 +361,11 @@ const TOPIC_OVERVIEWS_URL = 'https://drive.google.com/file/d/12SExYXU4iqtXMDuxhT
 
 // The Individual flyer, shared publicly from Court's Drive. The brochure
 // buttons render only while this is set, rather than linking nowhere.
-const BROCHURE_URL: string = 'https://drive.google.com/file/d/150iFgaxGsUmZxq7HjW3JihyzpOqzUWrk/view?usp=sharing'
+// Served from our own storage rather than Google Drive, so it downloads
+// straight away instead of going via a Drive viewer, and at a fixed path so
+// replacing the flyer later keeps this link working.
+const BROCHURE_URL: string =
+  'https://tvhqawxuowkzmhfokuzv.supabase.co/storage/v1/object/public/coach-resources/45e9bfbf-6d17-4225-9482-72ed021836ed/public/prokol-method-brochure.pdf'
 
 // The 91-day roadmap, grouped into the three months of the brochure. Week 0
 // keeps its name; everything after it is a Topic, not a Week.
