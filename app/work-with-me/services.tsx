@@ -452,6 +452,19 @@ const SIMPLE_PANELS: Record<Exclude<ServiceKey, 'coaching' | 'education' | 'gyms
 export function CoachingPanel() {
   return (
     <div>
+      {/* The reason most people land here, said plainly before the
+          packages. */}
+      <div
+        className="mb-8 mx-auto rounded-[2rem] px-8 py-8 md:px-12 md:py-9"
+        style={{ background: 'rgba(29,158,117,0.08)', border: '1px solid rgba(29,158,117,0.18)', maxWidth: 700 }}
+      >
+        <p style={{ color: INK, fontWeight: 300, fontSize: '1.05rem', lineHeight: 1.65 }}>
+          Painful, heavy or unpredictable periods? Bloated, exhausted and craving everything the week before?
+          You&apos;ve probably been told it&apos;s &ldquo;just normal.&rdquo; 1:1 coaching helps you understand your
+          cycle and build a way of eating that supports you through every phase of it.
+        </p>
+      </div>
+
       <p className="text-center mb-10" style={{ color: INK_SOFT, fontWeight: 300, maxWidth: 620, marginLeft: 'auto', marginRight: 'auto' }}>
         Choose the level of support that suits you: the Full Reset for 12 weeks of 1:1 coaching, or a one-off Blood Analysis + Plan or Nutrition Plan if you want answers and a plan without ongoing support.
       </p>
