@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { sendPushToUser } from '@/lib/push'
+import { sendEmail } from '@/lib/email'
 
 export type CoachNotifyEvent =
   | 'food'
@@ -98,5 +99,84 @@ export async function notifyCoachOfClientLog(
     )
   } catch (err) {
     console.error('notifyCoachOfClientLog failed', { clientId, event, err })
+  }
+}
+
+/**
+ * Tells the coach someone has bought a course, by email and by push.
+ *
+ * Until now nothing told her at all: Stripe emails a receipt to the buyer,
+ * and the enrolment happens silently in the webhook. That's fine while
+ * everything is automatic, but the "+ Training" packages deliberately
+ * aren't — she assigns the program once she knows the person's setup — so
+ * a sale she doesn't see is a client sitting with no training plan.
+ *
+ * Email as well as push because a push can be dismissed on a lock screen
+ * and never seen again, and this one carries a job to do.
+ *
+ * Fire-and-forget: a notification must never fail a payment that has
+ * already been taken.
+ */
+export async function notifyCoachOfPurchase(
+  linkId: string,
+  clientId: string,
+  amountCents: number,
+): Promise<void> {
+  try {
+    const supabase = createServiceClient()
+
+    const { data: link } = await supabase
+      .from('org_signup_links')
+      .select('name, coach_id, org_id')
+      .eq('id', linkId)
+      .maybeSingle()
+    if (!link) return
+
+    let coachId = link.coach_id as string | null
+    if (!coachId && link.org_id) {
+      const { data: org } = await supabase.from('organisations').select('owner_id').eq('id', link.org_id).maybeSingle()
+      coachId = (org?.owner_id as string | undefined) ?? null
+    }
+    if (!coachId) return
+
+    const [{ data: coach }, { data: buyer }] = await Promise.all([
+      supabase.from('profiles').select('email, full_name').eq('id', coachId).maybeSingle(),
+      supabase.from('profiles').select('email, full_name').eq('id', clientId).maybeSingle(),
+    ])
+
+    const course = String(link.name ?? 'a course')
+    const who = buyer?.full_name || buyer?.email || 'Someone'
+    const amount = `$${(amountCents / 100).toFixed(2)}`
+    // The only package that leaves something for her to do.
+    const needsProgram = /\btraining\b/i.test(course)
+
+    const action = needsProgram
+      ? 'They need a training program assigned — everything else is already done.'
+      : 'Nothing to do: they are enrolled and their plan is waiting for them.'
+
+    if (coach?.email) {
+      await sendEmail({
+        to: coach.email,
+        subject: needsProgram
+          ? `New purchase — assign a program: ${course}`
+          : `New purchase: ${course}`,
+        html: `
+          <p><strong>${who}</strong> just bought <strong>${course}</strong> (${amount}).</p>
+          <p>${action}</p>
+          <p>They're enrolled in the lessons and the weekly progress checks, starting today.</p>
+          ${buyer?.email ? `<p>Contact: ${buyer.email}</p>` : ''}
+          <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.prokol.io'}/coach/clients">Open your clients</a></p>
+        `,
+      })
+    }
+
+    await sendPushToUser(coachId, {
+      title: needsProgram ? 'New purchase — assign a program' : 'New purchase',
+      body: `${who} bought ${course}`,
+      url: '/coach/clients',
+      tag: `purchase-${clientId}`,
+    })
+  } catch (err) {
+    console.error('notifyCoachOfPurchase:', err instanceof Error ? err.message : String(err))
   }
 }

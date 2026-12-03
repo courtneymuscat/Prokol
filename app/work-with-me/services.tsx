@@ -694,13 +694,13 @@ export function MethodPanel() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
-          <InquiryButton
-            defaultService="The Prokol Method — Self-guided"
+          <a
+            href="#pricing"
             className="px-7 py-3.5 rounded-full text-sm font-bold text-white hover:opacity-90 transition-opacity"
             style={{ background: BERRY }}
           >
             Start Week 0
-          </InquiryButton>
+          </a>
           {BROCHURE_URL && (
             <a
               href={BROCHURE_URL}
@@ -845,8 +845,9 @@ export function MethodPanel() {
         </div>
       </div>
 
-      {/* Pricing */}
-      <div className="grid md:grid-cols-2 gap-5 mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+      {/* Pricing — scroll-mt keeps the first card clear of the header when
+          someone jumps here from "Start Week 0". */}
+      <div id="pricing" className="grid md:grid-cols-2 gap-5 mt-16 pt-16 scroll-mt-24" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
         {EDUCATION_CARDS.map((t) => (
           <div
             key={t.title}
@@ -905,13 +906,13 @@ export function MethodPanel() {
           Learn how your body works, once, properly.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <InquiryButton
-            defaultService="The Prokol Method — Self-guided"
+          <a
+            href="#pricing"
             className="px-7 py-3.5 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
             style={{ background: '#fff', color: BERRY_DEEP }}
           >
             Start Week 0
-          </InquiryButton>
+          </a>
           {BROCHURE_URL && (
             <a
               href={BROCHURE_URL}

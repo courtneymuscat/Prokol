@@ -13,6 +13,7 @@ let existingPurchase: { id: string } | null = null
 const purchaseInserts: Record<string, unknown>[] = []
 const acceptCalls: Array<{ code: string; clientId: string }> = []
 const tagCalls: { linkId: string; clientId: string }[] = []
+const notifyCalls: { linkId: string; clientId: string; amountCents: number }[] = []
 let subscriptionBranchTouched = false
 
 vi.mock('@/lib/stripe', () => ({
@@ -51,6 +52,12 @@ vi.mock('@/lib/coach', () => ({
   }),
   applySignupLinkTags: vi.fn(async (linkId: string, clientId: string) => {
     tagCalls.push({ linkId, clientId })
+  }),
+}))
+
+vi.mock('@/lib/coach-notifications', () => ({
+  notifyCoachOfPurchase: vi.fn(async (linkId: string, clientId: string, amountCents: number) => {
+    notifyCalls.push({ linkId, clientId, amountCents })
   }),
 }))
 
@@ -99,6 +106,7 @@ beforeEach(() => {
   purchaseInserts.length = 0
   acceptCalls.length = 0
     tagCalls.length = 0
+    notifyCalls.length = 0
   subscriptionBranchTouched = false
 })
 
@@ -110,6 +118,10 @@ describe('Stripe webhook — signup-link one-time payment', () => {
     // The package bought is what decides whether Court owes them a weekly
     // reply, so the tag has to be applied for the purchase to be complete.
     expect(tagCalls).toEqual([{ linkId: 'link-1', clientId: 'client-1' }])
+    // The "+ Training" packages leave Court a job to do, so a sale she
+    // isn't told about is a client with no training program.
+    expect(notifyCalls).toHaveLength(1)
+    expect(notifyCalls[0]).toMatchObject({ linkId: 'link-1', clientId: 'client-1' })
     expect(purchaseInserts[0]).toMatchObject({ link_id: 'link-1', client_id: 'client-1', stripe_session_id: 'cs_test_1', amount_cents: 14900 })
   })
 

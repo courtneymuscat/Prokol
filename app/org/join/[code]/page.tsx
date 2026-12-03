@@ -67,9 +67,10 @@ export default async function OrgJoinPage({
             {autoflows.length > 1 && (
               <p className="text-sm text-gray-500 mt-1">Includes: {autoflows.map((a) => a.name).join(', ')}</p>
             )}
-            <p className="text-sm text-gray-500 mt-1">
-              {priceLabel ? `${priceLabel} — ` : ''}with {coachName}
-            </p>
+            {/* Just the price. This used to read "$249.00 AUD — with Court",
+                which on a self-guided course wrongly implies she's coaching
+                you through it. Her name is already on the badge above. */}
+            {priceLabel && <p className="text-sm text-gray-500 mt-1">{priceLabel}</p>}
           </div>
           <Link
             href={`/signup?org_join=${code}`}

@@ -5,6 +5,7 @@ import { TIER_TO_METER_EVENT, resolveTierFromPrice } from '@/lib/billing'
 import { sendEmail } from '@/lib/email'
 import { syncWhiteLabelTierForOwner } from '@/lib/whitelabel'
 import { acceptOrgSignupLink, applySignupLinkTags } from '@/lib/coach'
+import { notifyCoachOfPurchase } from '@/lib/coach-notifications'
 import type Stripe from 'stripe'
 
 // Stripe waits for our ack before retrying. If we exceed Vercel's default
@@ -170,6 +171,11 @@ export async function POST(req: NextRequest) {
               stripe_session_id: session.id,
               amount_cents: session.amount_total ?? 0,
             })
+            // After the purchase is recorded, so a notification can never
+            // be sent for a sale we failed to write down. Not awaited:
+            // Stripe retries a slow webhook, and a retry would re-enrol
+            // nothing but would email twice.
+            void notifyCoachOfPurchase(link.id, clientId, session.amount_total ?? 0)
           }
         }
 
