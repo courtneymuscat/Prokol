@@ -87,7 +87,12 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  async function fetchOffPage(offPage: number, offPageSize: number) {
+  // Open Food Facts has two search backends and they do not hold the same
+  // products. Measured on real queries: "woolworths greek yoghurt" returns
+  // nothing from the Meilisearch index but seven from the Australian one,
+  // while "burgen" and "coles perform" are the other way round. Asking both
+  // and merging is the only way to see all of it.
+  async function fetchMeili(offPage: number, offPageSize: number) {
     const url = new URL('https://search.openfoodfacts.org/search')
     url.searchParams.set('q', q!)
     url.searchParams.set('page_size', String(offPageSize))
@@ -96,6 +101,39 @@ export async function GET(req: NextRequest) {
     if (!res.ok) return { hits: [], total: 0 }
     const data = await res.json()
     return { hits: (data.hits ?? []) as Record<string, unknown>[], total: (data.count ?? 0) as number }
+  }
+
+  // Only worth asking for the first page: it is the slower of the two, and
+  // anything deeper than that is noise for a food log.
+  async function fetchAu(offPage: number, offPageSize: number) {
+    if (offPage > 1) return { hits: [], total: 0 }
+    const url = new URL('https://au.openfoodfacts.org/cgi/search.pl')
+    url.searchParams.set('search_terms', q!)
+    url.searchParams.set('json', '1')
+    url.searchParams.set('page_size', String(Math.min(offPageSize, 50)))
+    try {
+      const res = await fetch(url.toString(), {
+        headers: { 'User-Agent': 'Prokol/1.0 (prokol.io)' },
+        signal: AbortSignal.timeout(6000),
+      })
+      if (!res.ok) return { hits: [], total: 0 }
+      const data = await res.json()
+      return { hits: (data.products ?? []) as Record<string, unknown>[], total: (data.count ?? 0) as number }
+    } catch {
+      // This endpoint rate-limits and 503s under load. It is a bonus
+      // source, so a failure must never cost us the Meilisearch results.
+      return { hits: [], total: 0 }
+    }
+  }
+
+  async function fetchOffPage(offPage: number, offPageSize: number) {
+    const [meili, au] = await Promise.all([
+      fetchMeili(offPage, offPageSize),
+      fetchAu(offPage, offPageSize),
+    ])
+    // Australian results first: this is an Australian coaching app, and the
+    // local product is nearly always the one being eaten.
+    return { hits: [...au.hits, ...meili.hits], total: Math.max(meili.total, au.total) }
   }
 
   try {
