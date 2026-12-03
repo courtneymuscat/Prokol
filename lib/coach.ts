@@ -477,9 +477,12 @@ export async function applySignupLinkTags(linkId: string, clientId: string): Pro
   const matched = tags.filter((t) => {
     const name = String(t.name).trim().toLowerCase()
     if (!name) return false
-    // Whole words only, so a tag called "Guided" doesn't also fire on a
-    // course called "Unguided".
-    return new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(courseName)
+    // Whole words only, and a hyphen counts as part of the word rather
+    // than a boundary: without that, "Self-guided" matches the tag
+    // "Guided" and the buyer is marked as owed a weekly reply they didn't
+    // pay for — the exact opposite of what they bought.
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`(^|[^a-z0-9-])${escaped}([^a-z0-9-]|$)`).test(courseName)
   })
   if (!matched.length) return
 
