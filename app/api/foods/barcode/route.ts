@@ -72,12 +72,24 @@ export async function GET(req: NextRequest) {
 
   async function saveAndReturn(food: ReturnType<typeof fetchOFF> extends Promise<infer T> ? T : never) {
     if (!food) return null
+
+    // food_database.serving_size is numeric and serving_label holds the
+    // text — the opposite way round to the field names the client uses.
+    // Inserting the label straight in failed on every scan ("invalid input
+    // syntax for type numeric"), so nothing was ever cached and image_url
+    // isn't a column at all. The error was swallowed, and the fallback
+    // below returned the food anyway, so it looked like it worked.
+    const { image_url: _imageUrl, serving_size: servingLabel, ...rest } = food
     const { data: saved } = await supabase
       .from('food_database')
-      .insert(food)
-      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g, unit, serving_quantity, serving_size, barcode')
+      .insert({ ...rest, serving_label: servingLabel ?? null })
+      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g, unit, serving_quantity, serving_label, barcode')
       .single()
-    return saved ?? { id: code, ...food }
+
+    // Give the client the shape it expects either way.
+    if (!saved) return { id: code, ...food }
+    const { serving_label, ...row } = saved
+    return { ...row, serving_size: serving_label ?? null, ...(food.image_url ? { image_url: food.image_url } : {}) }
   }
 
   // 2. Try Open Food Facts (world + AU) — all variants in parallel
