@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { cleanFoodName } from '@/lib/foodName'
 import type { NextRequest } from 'next/server'
 
 // Build normalised code variants to maximise lookup hits:
@@ -21,7 +22,7 @@ async function fetchOFF(code: string, host = 'world.openfoodfacts.org') {
   if (data.status !== 1 || !data.product) return null
   const p = data.product
   const n = p.nutriments ?? {}
-  const name = (p.product_name_en || p.product_name || '').trim()
+  const name = cleanFoodName(p.product_name_en || p.product_name || '', p.brands as string | undefined)
   if (!name) return null
   const kcal = n['energy-kcal_100g'] ?? (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0)
   function parseGrams(val: unknown): number | null {
@@ -63,7 +64,7 @@ export async function GET(req: NextRequest) {
   for (const v of variants) {
     const { data: local } = await supabase
       .from('food_database')
-      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g')
+      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g, unit, serving_quantity, serving_size, barcode')
       .eq('barcode', v)
       .maybeSingle()
     if (local) return Response.json(local)
@@ -74,7 +75,7 @@ export async function GET(req: NextRequest) {
     const { data: saved } = await supabase
       .from('food_database')
       .insert(food)
-      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g')
+      .select('id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fibre_per_100g, unit, serving_quantity, serving_size, barcode')
       .single()
     return saved ?? { id: code, ...food }
   }
@@ -109,7 +110,7 @@ export async function GET(req: NextRequest) {
             (match.foodNutrients as Array<{ nutrientId: number; value: number }>)
               ?.find(n => n.nutrientId === id)?.value ?? 0
           const food = {
-            name: String(match.description ?? '').trim(),
+            name: cleanFoodName(String(match.description ?? ''), match.brandOwner as string | undefined),
             calories_per_100g: Math.round(getNutrient(1008)),
             protein_per_100g:  Math.round(getNutrient(1003) * 10) / 10,
             carbs_per_100g:    Math.round(getNutrient(1005) * 10) / 10,

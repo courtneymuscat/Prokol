@@ -1,3 +1,4 @@
+import { cleanFoodName } from '@/lib/foodName'
 import type { NextRequest } from 'next/server'
 
 // Proxy to search.openfoodfacts.org (Meilisearch backend).
@@ -27,8 +28,9 @@ export async function GET(req: NextRequest) {
       ? ((brandsRaw[0] as string) ?? '').trim()
       : ((brandsRaw as string) ?? '').split(',')[0].trim()
 
-    const name = brand && !base.toLowerCase().includes(brand.toLowerCase())
-      ? `${brand} — ${base}` : base
+    // Reads like a shelf label: brand first, pack size off the end.
+    const name = cleanFoodName(base, brand)
+    if (!name) return null
 
     // Require EVERY query term to appear in name OR brand.
     const baseLower = base.toLowerCase()

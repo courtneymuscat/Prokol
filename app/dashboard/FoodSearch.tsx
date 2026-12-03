@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { preparationBonus } from '@/lib/foodSearchRank'
+import { preparationBonus, retailerBonus } from '@/lib/foodSearchRank'
 import dynamic from 'next/dynamic'
 import { getPieceWeight } from '@/lib/pieceWeights'
 
@@ -53,10 +53,11 @@ function getRelevanceScore(name: string, terms: string[]): number {
     score += Math.max(0, 40 - Math.floor(n.length / 4))
   }
 
-  // Favour the raw, lean form of an ingredient. Applied last and kept small
-  // relative to the match bonuses above, so a branded product search still
-  // puts the product first.
+  // Favour the raw, lean form of an ingredient, then the brands a client
+  // actually buys. Both applied last and kept small relative to the match
+  // bonuses above, so a branded product search still puts the product first.
   score += preparationBonus(name)
+  score += retailerBonus(name)
 
   return score
 }
@@ -90,6 +91,11 @@ function isPlausibleMacros(f: { calories_per_100g?: number; protein_per_100g?: n
   // Macros can never exceed total mass of the food. Allow a small buffer
   // for rounding (e.g. 101g of nutrients in 100g is allowed).
   if (p + cb + ft > 105) return false
+  // Pure fat is 900 kcal per 100g, so nothing edible beats that. Catches
+  // entries where kilojoules were typed into the calorie field — a real
+  // Burgen loaf in Open Food Facts is listed at 1030 kcal/100g, and with no
+  // macros filled in the consistency check below never gets to see it.
+  if (c > 902) return false
   const computed = p * 4 + cb * 4 + ft * 9
   // If both numbers exist, they should roughly match. >50% drift over a
   // 50-kcal absolute difference means the data is broken.

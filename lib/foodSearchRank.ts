@@ -45,6 +45,42 @@ export function preparationBonus(name: string): number {
   return s
 }
 
+// Australian supermarket own-brands. A client logging dinner is holding a
+// Coles or Woolworths packet far more often than an imported product that
+// happens to share a word with it.
+const RETAILERS = [
+  'coles', 'woolworths', 'woolies', 'aldi', 'iga', 'macro organic', 'macro ',
+  'community co', 'the odd bunch', 'select ', 'homebrand', 'essentials',
+]
+
+// Brands that turn up in an Australian trolley every week. Not exhaustive —
+// it only needs to float the familiar option above crowd-sourced noise, so
+// the bonus is deliberately smaller than the raw/lean preference and much
+// smaller than an exact name match.
+const FAMILIAR_BRANDS = [
+  'burgen', 'helga', 'tip top', 'abbott', 'wonder white', 'mountain bread',
+  'bega', 'bulla', 'chobani', 'yopro', 'vaalia', 'jalna', 'mainland', 'devondale',
+  'weet-bix', 'sanitarium', 'uncle tobys', 'carman', 'kellogg',
+  'ingham', 'steggles', 'lilydale', 'primo', 'don ', 'hans ',
+  'mccain', 'birds eye', 'sunrice', 'san remo', 'barilla', 'mission',
+  'arnott', 'red rock deli', 'smith', 'cobs ', 'the natural confectionery',
+  'nestle', 'cadbury', 'connoisseur', 'streets', 'peters ',
+  'masterfoods', 'heinz', 'campbell', 'continental', 'maggi',
+  'nudie', 'boost juice', 'up&go', 'sustagen', 'musashi', 'optimum nutrition',
+]
+
+/**
+ * Nudges supermarket and household-name products up the list. Small on
+ * purpose: for "chicken breast" the raw/lean entry should still win, but
+ * among branded matches the one on the shelf should come first.
+ */
+export function retailerBonus(name: string): number {
+  const n = name.toLowerCase()
+  if (RETAILERS.some((r) => n.includes(r))) return 14
+  if (FAMILIAR_BRANDS.some((b) => n.includes(b))) return 10
+  return 0
+}
+
 /**
  * How well a food name answers the query, before preparation preference.
  * Exact and prefix matches dominate so a branded product search still wins.
@@ -71,7 +107,14 @@ export function matchScore(name: string, query: string, terms: string[]): number
   return s
 }
 
-/** Full ranking score: how well it matches, then how it's prepared. */
+/**
+ * Full ranking score: how well it matches, then how it's prepared, then
+ * whether it's something a client actually buys.
+ *
+ * One function for both search paths — the local database route and the
+ * browser-side merge of local + Open Food Facts results — so a food can't
+ * rank differently depending on where it came from.
+ */
 export function rankFood(name: string, query: string, terms: string[]): number {
-  return matchScore(name, query, terms) + preparationBonus(name)
+  return matchScore(name, query, terms) + preparationBonus(name) + retailerBonus(name)
 }
