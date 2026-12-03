@@ -296,6 +296,7 @@ const EDUCATION_CARDS = [
     ],
     button: 'Start Self-guided',
     service: 'The Prokol Method — Self-guided',
+    joinCode: '6bvg7vhj',
   },
   {
     tag: 'Most support',
@@ -315,6 +316,7 @@ const EDUCATION_CARDS = [
     ],
     button: 'Start Guided',
     service: 'The Prokol Method — Guided',
+    joinCode: 'aqql9gvq',
     highlight: true,
   },
   {
@@ -334,6 +336,7 @@ const EDUCATION_CARDS = [
     ],
     button: 'Start Self-guided + Training',
     service: 'The Prokol Method — Self-guided + Training',
+    joinCode: 'jj7rw7mv',
   },
   {
     tag: 'Most complete',
@@ -352,12 +355,17 @@ const EDUCATION_CARDS = [
     ],
     button: 'Start Guided + Training',
     service: 'The Prokol Method — Guided + Training',
+    joinCode: 'hq29f2n2',
     highlight: true,
   },
 ]
 
 // The full topic overviews PDF, already shared publicly from Court's Drive.
-const TOPIC_OVERVIEWS_URL = 'https://drive.google.com/file/d/12SExYXU4iqtXMDuxhTp653Mxq-IYJFqN/view?usp=sharing'
+// Served from our own storage, at a fixed path so replacing the file later
+// keeps this link working. Google Drive opens a viewer and can ask a
+// visitor to sign in.
+const TOPIC_OVERVIEWS_URL =
+  'https://tvhqawxuowkzmhfokuzv.supabase.co/storage/v1/object/public/coach-resources/45e9bfbf-6d17-4225-9482-72ed021836ed/public/prokol-method-lesson-overview.pdf'
 
 // The Individual flyer, shared publicly from Court's Drive. The brochure
 // buttons render only while this is set, rather than linking nowhere.
@@ -874,13 +882,16 @@ export function MethodPanel() {
                 </li>
               ))}
             </ul>
-            <InquiryButton
-              defaultService={t.service}
+            {/* Straight to sign-up and payment. The code identifies the
+                package, which decides the price, the autoflows the buyer is
+                enrolled in, and the tag that lands on their record. */}
+            <Link
+              href={`/org/join/${t.joinCode}`}
               className="block w-full text-center px-5 py-3 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
               style={t.highlight ? { background: '#fff', color: BERRY_DEEP } : { background: BERRY, color: '#fff' }}
             >
               {t.button}
-            </InquiryButton>
+            </Link>
           </div>
         ))}
       </div>

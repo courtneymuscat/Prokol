@@ -12,6 +12,7 @@ let sessionOverrides: Record<string, unknown> = {}
 let existingPurchase: { id: string } | null = null
 const purchaseInserts: Record<string, unknown>[] = []
 const acceptCalls: Array<{ code: string; clientId: string }> = []
+const tagCalls: { linkId: string; clientId: string }[] = []
 let subscriptionBranchTouched = false
 
 vi.mock('@/lib/stripe', () => ({
@@ -47,6 +48,9 @@ vi.mock('@/lib/whitelabel', () => ({ syncWhiteLabelTierForOwner: vi.fn(async () 
 vi.mock('@/lib/coach', () => ({
   acceptOrgSignupLink: vi.fn(async (code: string, clientId: string) => {
     acceptCalls.push({ code, clientId })
+  }),
+  applySignupLinkTags: vi.fn(async (linkId: string, clientId: string) => {
+    tagCalls.push({ linkId, clientId })
   }),
 }))
 
@@ -94,6 +98,7 @@ beforeEach(() => {
   existingPurchase = null
   purchaseInserts.length = 0
   acceptCalls.length = 0
+    tagCalls.length = 0
   subscriptionBranchTouched = false
 })
 
@@ -102,6 +107,9 @@ describe('Stripe webhook — signup-link one-time payment', () => {
     await POST(fakeRequest())
     expect(acceptCalls).toEqual([{ code: 'abc123', clientId: 'client-1' }])
     expect(purchaseInserts).toHaveLength(1)
+    // The package bought is what decides whether Court owes them a weekly
+    // reply, so the tag has to be applied for the purchase to be complete.
+    expect(tagCalls).toEqual([{ linkId: 'link-1', clientId: 'client-1' }])
     expect(purchaseInserts[0]).toMatchObject({ link_id: 'link-1', client_id: 'client-1', stripe_session_id: 'cs_test_1', amount_cents: 14900 })
   })
 

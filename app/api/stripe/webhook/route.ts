@@ -4,7 +4,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { TIER_TO_METER_EVENT, resolveTierFromPrice } from '@/lib/billing'
 import { sendEmail } from '@/lib/email'
 import { syncWhiteLabelTierForOwner } from '@/lib/whitelabel'
-import { acceptOrgSignupLink } from '@/lib/coach'
+import { acceptOrgSignupLink, applySignupLinkTags } from '@/lib/coach'
 import type Stripe from 'stripe'
 
 // Stripe waits for our ack before retrying. If we exceed Vercel's default
@@ -161,6 +161,9 @@ export async function POST(req: NextRequest) {
             console.error('Webhook: signup link not found for code', signupLinkCode)
           } else {
             await acceptOrgSignupLink(signupLinkCode, clientId)
+            // What separates the packages is what Court does by hand, not
+            // the autoflows, so the course name carries it onto the client.
+            await applySignupLinkTags(link.id, clientId)
             await supabase.from('org_signup_link_purchases').insert({
               link_id: link.id,
               client_id: clientId,

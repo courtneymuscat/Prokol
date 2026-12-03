@@ -434,3 +434,60 @@ export async function requireCoach(): Promise<string | null> {
   if (profile?.user_type !== 'coach' && profile?.user_type !== 'business') return null
   return session.user.id
 }
+
+/**
+ * Tags a buyer according to the course they bought.
+ *
+ * A course's autoflows can't express the thing that actually separates the
+ * packages: Guided buyers get a weekly reply from Court, Self-guided don't,
+ * and both carry identical lessons and progress checks. So the difference
+ * lives in the course name, and any of the coach's own tags whose name
+ * appears in it is applied — "The Prokol Method — Guided + Training" picks
+ * up both "Guided" and "Training".
+ *
+ * Deliberately driven by names rather than a hidden column: Court can see
+ * why a tag landed, and renaming a tag or a course changes the behaviour in
+ * the way she'd expect. Nothing is removed if no tag matches.
+ */
+export async function applySignupLinkTags(linkId: string, clientId: string): Promise<void> {
+  const admin = createAdminClient()
+
+  const { data: link } = await admin
+    .from('org_signup_links')
+    .select('name, coach_id, org_id')
+    .eq('id', linkId)
+    .maybeSingle()
+  if (!link?.name) return
+
+  // Gym links resolve their coach through the org, the same way enrolment does.
+  let coachId = link.coach_id as string | null
+  if (!coachId && link.org_id) {
+    const { data: org } = await admin.from('organisations').select('owner_id').eq('id', link.org_id).maybeSingle()
+    coachId = (org?.owner_id as string | undefined) ?? null
+  }
+  if (!coachId) return
+
+  const { data: tags } = await admin
+    .from('client_tags')
+    .select('id, name')
+    .eq('coach_id', coachId)
+  if (!tags?.length) return
+
+  const courseName = String(link.name).toLowerCase()
+  const matched = tags.filter((t) => {
+    const name = String(t.name).trim().toLowerCase()
+    if (!name) return false
+    // Whole words only, so a tag called "Guided" doesn't also fire on a
+    // course called "Unguided".
+    return new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(courseName)
+  })
+  if (!matched.length) return
+
+  // Buying twice, or a retried webhook, must not stack duplicate rows.
+  await admin
+    .from('client_tag_assignments')
+    .upsert(
+      matched.map((t) => ({ tag_id: t.id, client_id: clientId, coach_id: coachId })),
+      { onConflict: 'tag_id,client_id' },
+    )
+}
