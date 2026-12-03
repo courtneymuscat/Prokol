@@ -4,12 +4,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PersonalNav, PersonalFooter } from '@/app/components/PersonalSiteShell'
 import { InquiryButton } from '@/app/components/InquiryForm'
-import WaysToWorkWithMe from './WaysToWorkWithMe'
+import { ServiceCards } from './ServiceNav'
+import { INK, INK_SOFT, BERRY, BERRY_DEEP, HEAD } from './services'
 
 export const metadata: Metadata = {
   title: 'Work With Me — Courtney Muscat',
   description:
     'Nutrition coaching, gym & studio partnerships, seminars and workshops, food business consulting, and education built around understanding your body — Courtney Muscat, Accredited Sports Nutritionist.',
+  alternates: { canonical: '/work-with-me' },
 }
 
 const dmSans = DM_Sans({
@@ -18,12 +20,6 @@ const dmSans = DM_Sans({
   weight: ['300', '400', '500', '700'],
   display: 'swap',
 })
-
-const INK = '#211A17'
-const INK_SOFT = 'rgba(33,26,23,0.62)'
-const BERRY = '#1D9E75'
-const BERRY_DEEP = '#0F6E56'
-const HEAD = 'var(--font-sans, Geist, system-ui, sans-serif)'
 
 export default function WorkWithMePage() {
   return (
@@ -61,8 +57,22 @@ export default function WorkWithMePage() {
         </div>
       </section>
 
-      {/* ── Ways to work with me — interactive bubbles ──────────────────── */}
-      <WaysToWorkWithMe />
+      {/* ── Choose a service ────────────────────────────────────────────── */}
+      <section className="px-6 pb-20">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: BERRY }}>Ways To Work With Me</p>
+            <h2 style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 'clamp(1.7rem,4vw,2.4rem)', marginBottom: 12 }}>
+              Choose where to start
+            </h2>
+            <p style={{ color: INK_SOFT, fontWeight: 300, maxWidth: 580, margin: '0 auto' }}>
+              Pick an option below to see what it actually involves.
+            </p>
+          </div>
+
+          <ServiceCards />
+        </div>
+      </section>
 
       {/* ── Quiet mentoring note ─────────────────────────────────────────── */}
       <section className="px-6 pb-16">
