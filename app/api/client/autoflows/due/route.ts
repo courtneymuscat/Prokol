@@ -36,7 +36,7 @@ export async function GET() {
           .order('step_number'),
         admin
           .from('autoflow_responses')
-          .select('step_number, answers')
+          .select('step_number, answers, submitted_at')
           .eq('client_autoflow_id', flow.id)
           .eq('client_id', user.id),
         admin
@@ -66,12 +66,35 @@ export async function GET() {
         return dueDate <= today
       })
 
-      // Keep this flow's trackable habits in sync with which steps are
-      // due right now — creates a real habit for any newly-due step that
-      // has one attached, updates it if the resolved definition changed
-      // (e.g. the client switched path), and deactivates any habit whose
-      // step just became not-due (completed, dismissed, or not yet
-      // reached).
+      // When each step became available to this client, whether or not
+      // they have since submitted it. `dueSteps` above can't answer that
+      // — it drops a step the moment it's responded to — and habits run
+      // on a window from the unlock day, not on whether the lesson has
+      // been ticked off. See HABIT_WINDOW_DAYS.
+      const submittedAt = new Map<number, string>(
+        (responses ?? [])
+          .filter((r) => r.submitted_at)
+          .map((r) => [r.step_number as number, r.submitted_at as string]),
+      )
+      const unlockedOn = (step: (typeof steps extends (infer S)[] | null ? S : never)): Date | null => {
+        if (dismissedSteps.has(step.step_number)) return null
+        const triggerType = (step as Record<string, unknown>).trigger_type ?? 'day_offset'
+        if (triggerType === 'on_step_complete') {
+          // Unlocked the moment its trigger step was submitted.
+          const triggerStep = (step as Record<string, unknown>).trigger_step_number as number | null
+          if (triggerStep == null) return null
+          const at = submittedAt.get(triggerStep)
+          return at ? new Date(at) : null
+        }
+        const dueDate = new Date(startDate.getTime() + step.day_offset * 86400000)
+        dueDate.setHours(0, 0, 0, 0)
+        return dueDate <= today ? dueDate : null
+      }
+
+      // Keep this flow's trackable habits in sync — creates a real habit
+      // for any step that has just unlocked and has one attached, updates
+      // it if the resolved definition changed (e.g. the client switched
+      // path), and deactivates any whose window has run out.
       //
       // Both syncs below are side effects the response doesn't depend on
       // (tasks/protocol/habit are resolved straight from `steps`, not
@@ -88,13 +111,13 @@ export async function GET() {
             clientAutoflowId: flow.id,
             clientId: user.id,
             coachId: flow.coach_id as string,
-            dueStepNumbers: dueStepNumbersForSync,
             stepsWithHabit: (steps ?? []).map((s) => ({
               step_number: s.step_number,
               habit: resolveForPath(
                 (s as Record<string, unknown>).habit as { name: string; icon: string; unit: string; target: number } | null,
                 clientPathForSync,
               ),
+              unlockedOn: unlockedOn(s),
             })),
           })
         } catch (err) {
