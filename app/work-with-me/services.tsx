@@ -150,9 +150,10 @@ const GYM_STATS = [
   { n: '41', label: 'built-in safety flags' },
 ]
 
-// The gym brochure, once it's uploaded and shared. Its buttons stay hidden
-// until this is filled in rather than linking nowhere.
-const GYM_BROCHURE_URL: string = ''
+// Served from our own storage at a fixed path, so replacing the brochure
+// later keeps this link working.
+const GYM_BROCHURE_URL: string =
+  'https://tvhqawxuowkzmhfokuzv.supabase.co/storage/v1/object/public/coach-resources/45e9bfbf-6d17-4225-9482-72ed021836ed/public/prokol-method-gym-brochure.pdf'
 
 const GYM_PROBLEM = [
   { t: 'What you\u2019ve tried', d: 'Another challenge. More classes. A discount to win them back. It works for a few weeks, then they drift off again.' },
