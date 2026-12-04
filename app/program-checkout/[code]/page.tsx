@@ -28,7 +28,7 @@ export default async function ProgramCheckoutPage({
   const admin = createAdminClient()
   const { data: link } = await admin
     .from('org_signup_links')
-    .select('id, is_active, price_cents, currency')
+    .select('id, is_active, price_cents, currency, name')
     .eq('code', code)
     .maybeSingle()
 
@@ -58,11 +58,20 @@ export default async function ProgramCheckoutPage({
         price_data: {
           currency: link.currency,
           unit_amount: link.price_cents,
-          product_data: { name: autoflow?.name ?? 'Program' },
+          // The link's own name, falling back to its first autoflow for
+          // older links that predate the column. Without it every package
+          // bought would read "The Prokol Method" on the receipt and in
+          // Stripe, with no way to tell a $249 sale from a $599 one.
+          product_data: { name: link.name ?? autoflow?.name ?? 'Program' },
         },
         quantity: 1,
       },
     ],
+    // Lets a buyer enter one of Court's Stripe promotion codes, the same
+    // way the subscription checkout already does. Without it there was no
+    // way to discount a one-off purchase short of creating a second,
+    // cheaper link that anyone could then share.
+    allow_promotion_codes: true,
     metadata: {
       userId: user.id,
       signupLinkCode: code,
