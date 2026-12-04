@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 const INK = '#211A17'
 const INK_SOFT = 'rgba(33,26,23,0.62)'
@@ -74,11 +75,36 @@ function InquiryModal({ defaultService, onClose }: { defaultService?: string; on
     }
   }
 
-  return (
+  // Rendered into <body> rather than where the button sits. A fixed
+  // overlay is only fixed relative to its nearest positioned or
+  // filtered ancestor, and these buttons live deep inside page sections
+  // under a sticky backdrop-blurred nav — on a phone the form came up
+  // behind the page instead of over it. From the body there is no
+  // ancestor left to trap it.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  // Stop the page behind scrolling under the form, and close on Escape.
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  if (!mounted) return null
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 overflow-y-auto"
+      className="fixed inset-0 z-[100] overflow-y-auto"
       style={{ background: 'rgba(33,26,23,0.5)' }}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
     >
       <div className="min-h-full flex items-center justify-center p-4">
       <div
@@ -190,6 +216,7 @@ function InquiryModal({ defaultService, onClose }: { defaultService?: string; on
         )}
       </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
