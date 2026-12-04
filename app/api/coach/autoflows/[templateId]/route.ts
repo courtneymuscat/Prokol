@@ -49,6 +49,16 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
     .eq('template_id', templateId)
     .order('step_number')
 
+  // Whether anyone is actually on this flow. The editor uses it to decide
+  // if it can safely compact step numbers after a delete: step_number is
+  // the key a client's answers, habit instances and calendar events hang
+  // off, so renumbering a flow someone is part-way through would silently
+  // reattach their history to different steps.
+  const { count: activeClients } = await createAdminClient()
+    .from('client_autoflows')
+    .select('id', { count: 'exact', head: true })
+    .eq('template_id', templateId)
+
   const orgContext = await getOrgTemplateContext(coachId, 'autoflow_templates', {
     id: template.id as string,
     org_id: (template.org_id as string | null) ?? null,
@@ -63,6 +73,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
     read_only: isOrgTemplate,
     org_name: orgName,
     org_context: orgContext,
+    active_clients: activeClients ?? 0,
   })
 }
 

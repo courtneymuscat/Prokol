@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { createClient } from '@/lib/supabase/server'
 
 /**
  * Black or white text, whichever can actually be read on the brand colour.
@@ -90,6 +91,13 @@ export default async function OrgJoinPage({
   const isPaid = !!link.price_cents
   const onBrand = readableTextOn(branding.colour)
 
+  // Someone already signed in had nowhere to go from here: "Sign up"
+  // rejects their email as taken, and "Log in" asks for a password they're
+  // already past. A client who was sent a paid link reached this page,
+  // found no way through, and the sale was lost. Send them straight to
+  // checkout instead.
+  const { data: { user } } = await (await createClient()).auth.getUser()
+
   const { data: linkAutoflows } = await admin
     .from('org_signup_link_autoflows')
     .select('autoflow_id, autoflow_templates(name, description)')
@@ -145,20 +153,40 @@ export default async function OrgJoinPage({
           {priceLabel && <p className="text-sm font-semibold text-gray-900 mt-2">{priceLabel}</p>}
         </div>
 
-        <Link
-          href={`/signup?org_join=${code}`}
-          className="block w-full py-3 rounded-xl text-sm font-semibold hover:opacity-90 transition-colors"
-          style={{ backgroundColor: branding.colour, color: onBrand }}
-        >
-          {priceLabel ? `Sign up — ${priceLabel}` : 'Create your account'}
-        </Link>
+        {user && isPaid ? (
+          <>
+            <Link
+              href={`/program-checkout/${code}`}
+              className="block w-full py-3 rounded-xl text-sm font-semibold hover:opacity-90 transition-colors"
+              style={{ backgroundColor: branding.colour, color: onBrand }}
+            >
+              Continue to payment — {priceLabel}
+            </Link>
+            <p className="text-sm text-gray-500">
+              Signed in as {user.email}.{' '}
+              <Link href={`/login?org_join=${code}`} className="text-gray-900 font-medium hover:underline">
+                Use a different account
+              </Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <Link
+              href={`/signup?org_join=${code}`}
+              className="block w-full py-3 rounded-xl text-sm font-semibold hover:opacity-90 transition-colors"
+              style={{ backgroundColor: branding.colour, color: onBrand }}
+            >
+              {priceLabel ? `Sign up — ${priceLabel}` : 'Create your account'}
+            </Link>
 
-        <p className="text-sm text-gray-500">
-          Already have an account?{' '}
-          <Link href={`/login?org_join=${code}`} className="text-gray-900 font-medium hover:underline">
-            Log in
-          </Link>
-        </p>
+            <p className="text-sm text-gray-500">
+              Already have an account?{' '}
+              <Link href={`/login?org_join=${code}`} className="text-gray-900 font-medium hover:underline">
+                Log in
+              </Link>
+            </p>
+          </>
+        )}
       </div>
     </div>
   )

@@ -103,6 +103,9 @@ type Template = {
   read_only?: boolean
   org_name?: string | null
   org_context?: OrgTemplateContext
+  // How many clients are part-way through this flow. Zero means step
+  // numbers can safely be compacted after a delete.
+  active_clients?: number
 }
 
 type CoachResource = {
@@ -1142,15 +1145,40 @@ export default function AutoflowTemplatePage({ params }: { params: Promise<{ tem
         ? { ...s, trigger_type: 'day_offset' as const, trigger_step_number: null }
         : s
     ))
+
+    // Close the gap the delete leaves, so the steps read 1, 2, 3 rather
+    // than 1, 2, 4. Only safe while nobody is on the flow: step_number is
+    // the key a client's answers, habits and calendar events hang off, so
+    // shifting the numbers under a live flow would reattach their history
+    // to whatever step now holds that number.
+    const canRenumber = (template.active_clients ?? 0) === 0
+    const ordered = [...repaired].sort((a, b) => a.step_number - b.step_number)
+    const renumbered = canRenumber
+      ? (() => {
+          const map = new Map(ordered.map((s, i) => [s.step_number, i + 1]))
+          return ordered.map((s, i) => ({
+            ...s,
+            step_number: i + 1,
+            trigger_step_number: s.trigger_step_number != null
+              ? map.get(s.trigger_step_number) ?? null
+              : null,
+          }))
+        })()
+      : repaired
+
     setTemplate({
       ...template,
-      total_steps: repaired.length,
-      steps: repaired,
+      total_steps: renumbered.length,
+      steps: renumbered,
     })
+    if (canRenumber) {
+      const stillThere = renumbered.some(s => s.step_number === activeStep)
+      if (!stillThere) setActiveStep(renumbered[0]?.step_number ?? 1)
+    }
     // If the deleted step was the active one, fall back to the lowest
     // remaining step (or 1 if none left).
     if (activeStep === stepNum) {
-      const next = repaired[0]?.step_number ?? 1
+      const next = renumbered[0]?.step_number ?? 1
       setActiveStep(next)
     }
   }
