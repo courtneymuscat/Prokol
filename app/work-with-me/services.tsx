@@ -143,10 +143,37 @@ const HOW_IT_WORKS = [
   { n: '06', t: 'What happens next', d: 'Around day 8 to 10, I walk you through everything I found. Your plan lands in the app 2 to 3 business days after the call.' },
 ]
 
-const COACHING_ADDONS = [
-  { title: 'Full Reset payment plan', price: '3 × $888', priceNote: 'no bloods · 3 × $955 previously ordered · 3 × $1,049 I order yours', desc: 'Three equal monthly payments instead of paying upfront.' },
+// An add-on either has one price (`price` + `priceNote`) or several
+// (`rows`). Where there are several, each price keeps its own label on
+// its own line: one big figure with the rest run together after it read
+// as a single price with a trailing note, so "3 × $888" looked like the
+// payment plan full stop, and the "no bloods" that qualifies it was
+// stranded at the head of the next line.
+const COACHING_ADDONS: {
+  title: string
+  price?: string
+  priceNote?: string
+  rows?: { price: string; label: string }[]
+  desc: string
+}[] = [
+  {
+    title: 'Full Reset payment plan',
+    rows: [
+      { price: '3 × $888', label: 'no bloods' },
+      { price: '3 × $955', label: 'previously ordered bloods' },
+      { price: '3 × $1,049', label: 'I order your bloods' },
+    ],
+    desc: 'Three equal monthly payments instead of paying upfront.',
+  },
   { title: 'Follow-up call', price: '$129', priceNote: 'per call', desc: 'A question or a tweak later on, on any option.' },
-  { title: 'Plan change', price: '$99', priceNote: 'small update · $199 full rebuild', desc: 'A small adjustment to your existing plan, or a full rebuild from scratch.' },
+  {
+    title: 'Plan change',
+    rows: [
+      { price: '$99', label: 'small update' },
+      { price: '$199', label: 'full rebuild' },
+    ],
+    desc: 'A small adjustment to your existing plan, or a full rebuild from scratch.',
+  },
 ]
 
 // The decision the discovery call actually turns on, drawn the way it is
@@ -730,10 +757,21 @@ export function CoachingPanel() {
           {COACHING_ADDONS.map((a) => (
             <div key={a.title} className="rounded-2xl p-6" style={{ background: '#fff', border: '1px solid rgba(33,26,23,0.08)' }}>
               <p className="font-bold text-base mb-1" style={{ fontFamily: HEAD }}>{a.title}</p>
-              <div className="flex items-baseline gap-2 mb-3 flex-wrap">
-                <span className="font-black" style={{ fontFamily: HEAD, fontSize: '1.5rem', color: INK }}>{a.price}</span>
-                <span className="text-xs" style={{ color: INK_SOFT }}>{a.priceNote}</span>
-              </div>
+              {a.rows ? (
+                <div className="mb-3 space-y-1.5">
+                  {a.rows.map((r) => (
+                    <div key={r.label} className="flex items-baseline gap-2">
+                      <span className="font-black whitespace-nowrap" style={{ fontFamily: HEAD, fontSize: '1.25rem', color: INK }}>{r.price}</span>
+                      <span className="text-xs" style={{ color: INK_SOFT }}>{r.label}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-2 mb-3 flex-wrap">
+                  <span className="font-black" style={{ fontFamily: HEAD, fontSize: '1.5rem', color: INK }}>{a.price}</span>
+                  <span className="text-xs" style={{ color: INK_SOFT }}>{a.priceNote}</span>
+                </div>
+              )}
               <p className="text-xs leading-relaxed" style={{ color: INK_SOFT }}>{a.desc}</p>
             </div>
           ))}
