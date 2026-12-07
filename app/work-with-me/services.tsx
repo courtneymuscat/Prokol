@@ -36,62 +36,53 @@ export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === s
 const BLOODWORK_GUIDE_URL: string =
   'https://tvhqawxuowkzmhfokuzv.supabase.co/storage/v1/object/public/coach-resources/45e9bfbf-6d17-4225-9482-72ed021836ed/public/bloodwork-guide.pdf'
 
+// Bloods used to be what separated one package from another: the
+// "Nutrition Plan" had none, "Blood Analysis + Plan" had them ordered for
+// you, and you picked a product rather than a level of support. That made
+// someone who already had recent bloods pay for a panel twice, and hid
+// the real question — how much support do you want while you put the plan
+// into practice.
+//
+// Support (COACHING_TIERS) and bloods (BLOODS_OPTIONS) are now two
+// separate choices, and PRICING_MATRIX is simply one crossed with the
+// other. Every cell is the support price plus that column's add-on, so
+// the three arrays below must stay in step: a row's `base` plus a
+// column's `addCents` is what the matrix shows.
 const COACHING_TIERS = [
   {
     tag: 'One-off · no ongoing commitment',
-    title: 'Nutrition Plan',
+    title: 'One-off Plan',
     price: '$397',
-    priceNote: 'AUD, one-off, paid upfront',
-    desc: 'A plan built around you, without ongoing support — for anyone who wants clear answers and is happy to put them into practice on their own.',
+    priceNote: 'AUD from, one-off, paid upfront',
+    desc: 'Clear answers and a plan built around you, without ongoing support — for anyone happy to run with it on their own.',
     points: [
-      'Intake form, symptom analysis and 5-day food log reviewed',
-      'A consult call about your goals, training and lifestyle',
-      'Your plan in the Prokol app 2 to 3 business days after the call',
-      'Add follow-up calls whenever you need them',
+      'A discovery call to choose your support',
+      'A detailed symptom analysis form + 5-day food log',
+      'My analysis of everything you send',
+      'A detailed 1:1 call explaining what I found',
+      'Your plan in the Prokol app 2 to 3 business days later',
     ],
-    bestFor: 'Also a good way to try working with me before committing to 12 weeks.',
-    button: 'Enquire about a Nutrition Plan',
-    service: '1:1 Coaching — Nutrition Plan',
-  },
-  {
-    tag: 'One-off · bloods ordered and included',
-    title: 'Blood Analysis + Plan',
-    price: '$1,097',
-    priceNote: 'AUD, one-off, paid upfront',
-    desc: 'Your bloods, symptoms and food log read together through a nutrition lens, explained on a results call, with a plan built around what we find.',
-    points: [
-      'Full blood panel — I order them for you and the cost is included in your price, with a Bloodwork Manual on how to prepare',
-      'Everything in the Nutrition Plan — intake, symptom analysis and 5-day food log reviewed together',
-      'A results call once your bloods are in (I need 1 to 2 business days with them first)',
-      'Your plan in the Prokol app 2 to 3 business days after the call',
-      'Cycle and hormone considerations built into your plan, if relevant',
-      'Supplement suggestions based on your bloods, training and goals',
-      'A plain-words summary of what your results mean for your nutrition',
-    ],
-    bestFor: 'Best suited to anyone with bloodwork they’d like to understand, who’s happy to put the plan into practice on their own.',
-    button: 'Enquire about Blood Analysis + Plan',
-    service: '1:1 Coaching — Blood Analysis + Plan',
+    bestFor: 'Best for: you want clear answers and a plan, and you’re happy to run with it.',
+    button: 'Enquire about the One-off Plan',
+    service: '1:1 Coaching — One-off Plan',
   },
   {
     tag: 'Highest level of support · 12 weeks',
-    title: 'The Full Reset',
-    price: '$2,997',
-    priceNote: 'AUD upfront, or 3 payments of $1,049',
-    desc: '12 weeks of 1:1 coaching to find what may be contributing to how you feel, and work on it. Your bloods, symptoms and food log are read together, then we build and adjust your plan week by week.',
+    title: 'Full Reset',
+    price: '$2,514',
+    priceNote: 'AUD from, 12 weeks — payment plan available',
+    desc: '12 weeks of 1:1 coaching to find what may be contributing to how you feel, and work on it — with your plan adjusted week by week as you go.',
     points: [
-      'Full blood panel — I order them for you and the cost is included in your price, read through a nutrition lens',
-      'Intake form, symptom analysis and 5-day food log reviewed together',
-      'Strategy call around day 8 to 10 (once results are in), then your plan 2 to 3 business days later',
-      'Weekly 30-minute calls, with a written summary after each one',
-      'Weekly check-ins (in by Monday, feedback Tuesday) and messaging in the Prokol app',
-      'Cycle-informed fuelling if you have a cycle, and support through perimenopause or menopause',
-      'Supplement suggestions based on your bloods, training and goals',
-      'Education on your body, so you understand the why behind every change',
+      'Everything in the One-off Plan, plus:',
+      'Weekly 30-min calls for 12 weeks, with a written summary after each',
+      'Weekly check-ins + messaging in the app',
+      'Your plan adjusted as you progress',
+      'Cycle-informed fuelling + supplement suggestions',
     ],
-    bestFor: 'Best suited to athletes and active women who want their cycle, energy and recovery working with them, and anyone who wants the most hands-on support.',
-    footnote: 'After your 12 weeks: keep going on Continuation at $497 a month, or see the change in your bloods with a 12-week retest, $549 (plan and bloods included).',
+    bestFor: 'Best for: symptoms to untangle, and you want weekly support to fix them.',
+    footnote: 'After your 12 weeks: keep going on Continuation at $497 a month, for as long as you need.',
     button: 'Enquire about the Full Reset',
-    service: '1:1 Coaching — The Full Reset',
+    service: '1:1 Coaching — Full Reset',
     highlight: true,
   },
   {
@@ -102,44 +93,78 @@ const COACHING_TIERS = [
     desc: 'For clients who’ve finished their 12-week Full Reset and want to keep going, with less contact but the same accountability.',
     points: [
       'Fortnightly 30-minute calls, with a written summary after each one',
-      'Weekly check-ins (in by Monday, feedback Tuesday)',
+      'Weekly check-ins in the app',
       'Messaging in the Prokol app, replies within 2 business days',
-      'Your plan tweaked as you go; a full rebuild or 12-week retest can be added',
+      'Your plan tweaked as you go',
+      'Optional bloods retest, $483',
     ],
-    bestFor: 'Best suited to clients whose foundations are steady and who want support while we work on the next phase. If a big change is still settling — new medication, pre-conception, a postpartum return — we’d talk first about the right support.',
+    bestFor: 'Best for: your foundations are steady and you want support while we work on the next phase.',
     requires: 'Only available after the Full Reset — if you haven’t done it yet, start there first',
     button: 'Enquire about Continuation',
     service: '1:1 Coaching — Continuation',
   },
 ]
 
+// The three ways bloods can be handled, cheapest first. These are the
+// columns of the pricing matrix.
+const BLOODS_OPTIONS = [
+  {
+    title: 'No bloods',
+    add: '+$0',
+    desc: 'Symptom-led. Your plan is built from your symptom form, food log and training.',
+  },
+  {
+    title: 'Previously ordered bloods',
+    add: '+$199',
+    desc: 'You already have bloods from the last 3 months. You upload them, I analyse them.',
+  },
+  {
+    title: 'I order your bloods for you',
+    add: '+$483',
+    desc: 'I order a BB5 + vitamin D panel, you get them drawn, I analyse them. All included, start to finish.',
+    detail: '$199 analysis + $284 bloods at cost',
+  },
+]
+
+// Support crossed with bloods. Rows follow COACHING_TIERS; cells follow
+// BLOODS_OPTIONS. Continuation is priced monthly, so it spans instead.
+const PRICING_MATRIX: { label: string; cells?: string[]; span?: string; highlight?: boolean }[] = [
+  { label: 'One-off Plan', cells: ['$397', '$596', '$880'] },
+  { label: 'Full Reset (12 weeks)', cells: ['$2,514', '$2,713', '$2,997'], highlight: true },
+  { label: 'Continuation', span: '$497/mo — after your Full Reset: fortnightly calls + weekly check-ins. Optional bloods retest $483.' },
+]
+
 const HOW_IT_WORKS = [
-  { n: '01', t: 'Discovery call', d: 'We talk about your goals, training, health and lifestyle, and work out which option fits you best.' },
-  { n: '02', t: 'Sign-up + onboarding', d: 'Your welcome steps, intake form and symptom analysis unlock in the Prokol app. Payment is confirmed here.' },
-  { n: '03', t: 'Food log + bloods', d: 'Log your food for 5 days in the app — photos, times, rough amounts — and get your bloods done in your first week, if they’re part of your option.' },
-  { n: '04', t: 'Strategy call + your plan', d: 'Around day 8 to 10, once your results are in (I need 1 to 2 business days with them). Your plan lands in the app 2 to 3 business days after the call.' },
-  { n: '05', t: 'Ongoing support', d: 'Full Reset: weekly 30-minute calls, check-ins and messaging. Continuation: fortnightly calls and weekly check-ins. Blood Analysis + Plan: one-off, with a results call. Nutrition Plan: one-off, with follow-up calls if you need them.' },
-  { n: '06', t: 'Progress + refinement', d: 'Your plan evolves with you — updates, adjustments and guidance based on progress. How often depends on the option you choose.' },
+  { n: '01', t: 'Discovery call', d: 'We talk through your goals, training, health and lifestyle, and choose the right level of support together.' },
+  { n: '02', t: 'Sign up + onboarding', d: 'Your welcome steps unlock in the Prokol app. You complete your detailed symptom analysis form, then log your food for 5 days.' },
+  { n: '03', t: 'Your bloods (if you’ve chosen them)', d: 'Previously ordered bloods: you upload your results, no older than 3 months. If I order them for you: you get your request and the Bloodwork Manual, then have them drawn in week 1.' },
+  { n: '04', t: 'My analysis', d: 'I look at your symptoms, food log, training and bloods together.' },
+  { n: '05', t: 'Your 1:1 call + your plan', d: 'Full Reset: weekly 30-min calls, check-ins and messaging for 12 weeks. Continuation: fortnightly calls and check-ins after the Reset. One-off Plan: you’re set — book a follow-up call ($129) any time.' },
+  { n: '06', t: 'What happens next', d: 'Around day 8 to 10, I walk you through everything I found. Your plan lands in the app 2 to 3 business days after the call.' },
 ]
 
 const COACHING_ADDONS = [
+  { title: 'Full Reset payment plan', price: '3 × $888', priceNote: 'no bloods · 3 × $955 previously ordered · 3 × $1,049 I order yours', desc: 'Three equal monthly payments instead of paying upfront.' },
   { title: 'Follow-up call', price: '$129', priceNote: 'per call', desc: 'A question or a tweak later on, on any option.' },
-  { title: 'Plan change', price: '$99', priceNote: 'small change · $199 rebuild', desc: 'A small adjustment to your existing plan, or a full rebuild from scratch.' },
-  { title: '12-week retest', price: '$549', priceNote: 'plan and bloods included', desc: 'Repeat your blood panel after the Full Reset and see what actually changed.' },
+  { title: 'Plan change', price: '$99', priceNote: 'small update · $199 full rebuild', desc: 'A small adjustment to your existing plan, or a full rebuild from scratch.' },
 ]
 
-// The columns of the comparison table, in the same order as COACHING_TIERS.
-const COMPARE_COLUMNS = ['Nutrition Plan', 'Blood Analysis + Plan', 'The Full Reset', 'Continuation']
-
-const COMPARE_ROWS: { label: string; cells: string[] }[] = [
-  { label: 'Price', cells: ['$397', '$1,097', '$2,997', '$497 / mo'] },
-  { label: 'Format', cells: ['One-off, paid upfront', 'One-off, bloods included', '12 weeks, 1 or 3 payments', 'Monthly, 14 days’ notice'] },
-  { label: 'Bloods', cells: ['Not included', 'Ordered for you, cost included', 'Ordered for you, cost included', 'Retest can be added'] },
-  { label: 'Live calls', cells: ['1 consult call', '1 results call', 'Weekly, 30 min', 'Fortnightly, 30 min'] },
-  { label: 'Weekly check-ins', cells: ['Not included', 'Not included', 'In by Monday, feedback Tuesday', 'In by Monday, feedback Tuesday'] },
-  { label: 'Messaging access', cells: ['Not included', 'Not included', 'In app, within 2 business days', 'In app, within 2 business days'] },
-  { label: 'Best for', cells: ['Wants a plan, happy to go it alone', 'Wants bloods understood, plus a plan', 'Symptoms to untangle, wants weekly support', 'Finished the Reset, wants to keep going'] },
-]
+// The decision the discovery call actually turns on, drawn the way it is
+// on the last page of the services PDF.
+const SUPPORT_FLOW = {
+  question: 'Do you want weekly support while you put your plan into practice?',
+  aside: 'Great if you have symptoms to untangle, an event to train for, or a few goals at once.',
+  no: {
+    title: 'One-off Plan',
+    body: 'You’re set. Book a follow-up call any time.',
+    then: 'Changed your mind? Upgrade within 3 weeks and your One-off fee comes off.',
+  },
+  yes: {
+    title: 'Full Reset (12 weeks)',
+    body: 'Weekly calls, check-ins and messaging while you put the plan into practice.',
+    then: 'At 12 weeks, want to keep going? Continuation — fortnightly calls + check-ins.',
+  },
+}
 
 const COACHING_DISCLAIMER =
   'I’m an Accredited Sports Nutritionist. Blood work, biofeedback and cycle data are interpreted for nutrition and performance optimisation only — not for medical diagnosis or treatment. I refer to GPs, endocrinologists and sports doctors where appropriate, and work alongside your medical team, not in place of them.'
@@ -467,11 +492,15 @@ export function CoachingPanel() {
       </div>
 
       <p className="text-center mb-10" style={{ color: INK_SOFT, fontWeight: 300, maxWidth: 620, marginLeft: 'auto', marginRight: 'auto' }}>
-        Choose the level of support that suits you: the Full Reset for 12 weeks of 1:1 coaching, or a one-off Blood Analysis + Plan or Nutrition Plan if you want answers and a plan without ongoing support.
+        Two choices, made together on the discovery call: how much support you want, and how you&apos;d like to include
+        bloods. Whatever you pick, the steps are exactly the same.
       </p>
 
-      {/* How it works — the six steps of the coaching journey */}
-      <p className="font-bold text-lg mb-6 text-center" style={{ fontFamily: HEAD }}>Your coaching journey</p>
+      {/* How it works — the six steps, every option follows them */}
+      <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>When you sign with me</p>
+      <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 560, marginLeft: 'auto', marginRight: 'auto' }}>
+        Every option follows these same steps. Here&apos;s exactly what happens, from our first call to your plan.
+      </p>
       <div className="grid md:grid-cols-3 gap-6">
         {HOW_IT_WORKS.map((step) => (
           <div key={step.n}>
@@ -493,8 +522,17 @@ export function CoachingPanel() {
         </p>
       </div>
 
-      {/* Pricing */}
-      <div className="grid md:grid-cols-2 gap-5 mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+      {/* Choose your support — the three levels, bloods chosen separately below */}
+      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your support</p>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your options</p>
+        <p className="text-sm text-center" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Bloods are optional on all three, and the steps stay exactly the same. Your bloods options and full pricing
+          are just below.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-5 mt-8">
         {COACHING_TIERS.map((t) => (
           <div
             key={t.title}
@@ -562,9 +600,83 @@ export function CoachingPanel() {
         ))}
       </div>
 
+      {/* Choose your bloods + pricing — support crossed with bloods */}
+      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your bloods + pricing</p>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your pricing</p>
+        <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Pick your support (rows), then how you&apos;d like to include bloods (columns). Whatever you choose, the
+          steps are exactly the same.
+        </p>
+
+        <div className="-mx-6 px-6 overflow-x-auto">
+          <table className="w-full text-left" style={{ minWidth: 720, borderCollapse: 'separate', borderSpacing: 0 }}>
+            <thead>
+              <tr>
+                <th className="p-3 align-bottom" style={{ width: '22%' }}>
+                  <span className="text-xs font-bold" style={{ fontFamily: HEAD, color: INK_SOFT }}>
+                    How would you like to include bloods?
+                  </span>
+                </th>
+                {BLOODS_OPTIONS.map((b) => (
+                  <th key={b.title} className="p-3 align-top" style={{ width: '26%' }}>
+                    <p className="text-xs font-bold mb-1" style={{ fontFamily: HEAD, color: INK }}>{b.title}</p>
+                    <p className="text-sm font-black mb-2" style={{ fontFamily: HEAD, color: BERRY }}>{b.add}</p>
+                    <p className="text-xs font-normal leading-relaxed" style={{ color: INK_SOFT }}>{b.desc}</p>
+                    {b.detail && (
+                      <p className="text-xs font-normal leading-relaxed mt-1" style={{ color: 'rgba(33,26,23,0.45)' }}>({b.detail})</p>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {PRICING_MATRIX.map((row) => (
+                <tr key={row.label}>
+                  <th
+                    className="p-3 text-xs font-bold align-middle"
+                    style={{ fontFamily: HEAD, color: row.highlight ? BERRY_DEEP : INK, borderTop: '1px solid rgba(33,26,23,0.08)' }}
+                  >
+                    {row.label}
+                  </th>
+                  {row.span ? (
+                    <td
+                      colSpan={BLOODS_OPTIONS.length}
+                      className="p-3 text-xs align-middle leading-relaxed"
+                      style={{ color: INK_SOFT, borderTop: '1px solid rgba(33,26,23,0.08)' }}
+                    >
+                      {row.span}
+                    </td>
+                  ) : (
+                    row.cells?.map((cell, i) => (
+                      <td
+                        key={BLOODS_OPTIONS[i].title}
+                        className="p-3 align-middle"
+                        style={{
+                          borderTop: '1px solid rgba(33,26,23,0.08)',
+                          background: row.highlight ? 'rgba(29,158,117,0.05)' : undefined,
+                        }}
+                      >
+                        <span className="font-black" style={{ fontFamily: HEAD, fontSize: '1.25rem', color: row.highlight ? BERRY_DEEP : INK }}>
+                          {cell}
+                        </span>
+                      </td>
+                    ))
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-xs text-center mt-5" style={{ color: 'rgba(33,26,23,0.45)', maxWidth: 560, marginLeft: 'auto', marginRight: 'auto' }}>
+          Not sure which fits? That&apos;s what the discovery call is for — we choose together, based on your goals.
+        </p>
+      </div>
+
       {/* Upgrade credit */}
       <div
-        className="mt-6 rounded-2xl px-6 py-5 flex items-start gap-3"
+        className="mt-8 rounded-2xl px-6 py-5 flex items-start gap-3"
         style={{ background: '#fff', border: `1px dashed ${BERRY}` }}
       >
         <svg className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: BERRY }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -572,7 +684,8 @@ export function CoachingPanel() {
         </svg>
         <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
           <span className="font-bold" style={{ color: INK }}>Start one-off, upgrade later.</span>{' '}
-          Begin with a Nutrition Plan or Blood Analysis + Plan, then upgrade to the Full Reset within 3 weeks and your one-off fee comes off the Reset price.
+          Started with the One-off Plan and want more support? Upgrade within 3 weeks and your One-off fee comes off
+          the Reset price.
         </p>
       </div>
 
@@ -592,8 +705,8 @@ export function CoachingPanel() {
             often can&apos;t be read properly, and you end up paying for them twice.
           </p>
           <p className="text-sm leading-relaxed mt-2" style={{ color: INK_SOFT }}>
-            Come to me with recent bloods done that way and{' '}
-            <span className="font-semibold" style={{ color: INK }}>the cost of the bloods comes off your price.</span>
+            Come to me with bloods from the last 3 months, done that way, and you only pay for the analysis —{' '}
+            <span className="font-semibold" style={{ color: INK }}>the &ldquo;previously ordered bloods&rdquo; column above, +$199 instead of +$483.</span>
           </p>
           {BLOODWORK_GUIDE_URL && (
             <a
@@ -627,55 +740,49 @@ export function CoachingPanel() {
         </div>
       </div>
 
-      {/* Compare your options */}
+      {/* How clients move through support — the one decision that matters */}
       <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
-        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Compare your options</p>
-        <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 560, marginLeft: 'auto', marginRight: 'auto' }}>
-          Every option starts with your intake form, symptom analysis and 5-day food log. Here&apos;s how they differ from there.
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Behind the scenes</p>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>How clients move through support</p>
+        <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Every option starts the same: symptom form + food log, my analysis, a 1:1 call, then your plan 2 to 3
+          business days later.
         </p>
-        <div className="-mx-6 px-6 overflow-x-auto">
-          <table className="w-full text-left" style={{ minWidth: 680, borderCollapse: 'separate', borderSpacing: 0 }}>
-            <thead>
-              <tr>
-                <th className="p-3" />
-                {COMPARE_COLUMNS.map((c) => (
-                  <th
-                    key={c}
-                    className="p-3 text-xs font-bold align-bottom"
-                    style={{ fontFamily: HEAD, color: c === 'The Full Reset' ? BERRY_DEEP : INK, width: '21%' }}
-                  >
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE_ROWS.map((row) => (
-                <tr key={row.label}>
-                  <th
-                    className="p-3 text-xs font-bold align-top"
-                    style={{ fontFamily: HEAD, color: INK, borderTop: '1px solid rgba(33,26,23,0.08)', whiteSpace: 'nowrap' }}
-                  >
-                    {row.label}
-                  </th>
-                  {row.cells.map((cell, i) => (
-                    <td
-                      key={COMPARE_COLUMNS[i]}
-                      className="p-3 text-xs align-top leading-relaxed"
-                      style={{
-                        color: cell === 'Not included' ? 'rgba(33,26,23,0.35)' : INK_SOFT,
-                        borderTop: '1px solid rgba(33,26,23,0.08)',
-                        background: COMPARE_COLUMNS[i] === 'The Full Reset' ? 'rgba(29,158,117,0.05)' : undefined,
-                      }}
-                    >
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+
+        <div className="mx-auto rounded-[1.5rem] px-7 py-6 text-center mb-5" style={{ background: '#fff', border: '1px solid rgba(33,26,23,0.08)', maxWidth: 620 }}>
+          <p className="font-bold" style={{ fontFamily: HEAD, color: INK }}>{SUPPORT_FLOW.question}</p>
+          <p className="text-xs leading-relaxed mt-2" style={{ color: 'rgba(33,26,23,0.45)' }}>{SUPPORT_FLOW.aside}</p>
         </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          {([['No', SUPPORT_FLOW.no, false], ['Yes', SUPPORT_FLOW.yes, true]] as const).map(([answer, branch, isYes]) => (
+            <div
+              key={answer}
+              className="rounded-2xl p-6 flex flex-col"
+              style={isYes ? { background: BERRY_DEEP, color: '#fff' } : { background: '#fff', border: '1px solid rgba(33,26,23,0.08)' }}
+            >
+              <span
+                className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3 self-start"
+                style={isYes ? { background: 'rgba(255,255,255,0.15)', color: '#fff' } : { background: 'rgba(29,158,117,0.1)', color: BERRY }}
+              >
+                {answer}
+              </span>
+              <p className="font-bold text-base mb-2" style={{ fontFamily: HEAD }}>{branch.title}</p>
+              <p className="text-sm leading-relaxed mb-4 flex-1" style={{ color: isYes ? 'rgba(255,255,255,0.8)' : INK_SOFT }}>{branch.body}</p>
+              <p
+                className="text-xs leading-relaxed rounded-lg px-3 py-2.5"
+                style={{ background: isYes ? 'rgba(255,255,255,0.1)' : 'rgba(29,158,117,0.06)', color: isYes ? 'rgba(255,255,255,0.85)' : INK_SOFT }}
+              >
+                {branch.then}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-xs text-center mt-5" style={{ color: 'rgba(33,26,23,0.45)', maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Bloods are optional on every option: no bloods, previously ordered bloods, or I order your bloods for you.
+          The steps stay exactly the same.
+        </p>
       </div>
 
       {/* CTA */}
