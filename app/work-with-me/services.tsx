@@ -328,15 +328,24 @@ const GYM_FAQS = [
   { q: 'Does it pay for itself?', a: 'At members paying $60 a week, keeping 2 members covers the monthly fee, and 4 more cover onboarding. Each member gets $249 of program value.' },
 ]
 
-const EDUCATION_CARDS = [
+// The four packages were four cards, so the only way to see that
+// "Self-guided + Training" is Self-guided with a training block bolted on
+// was to read both cards and diff them yourself — and the two dimensions
+// that actually decide the price (do you want weekly replies, do you want
+// training) were never named.
+//
+// They are two choices, the same shape as the 1:1 page: support level
+// (EDUCATION_TIERS) crossed with training (TRAINING_OPTIONS), and
+// METHOD_MATRIX is one against the other. Every cell carries the join
+// code for that combination — those codes are what set the price, the
+// autoflows the buyer is enrolled in and the tag on their record, so a
+// cell without one would be a package nobody can buy.
+const EDUCATION_TIERS = [
   {
     tag: 'Learn at your own pace',
     title: 'Self-guided',
-    subtitle: '91 days for just $249',
-    priceLabel: '91 days · one payment',
-    price: '$249',
-    priceNote: 'for the full 91 days',
-    priceWeekly: 'That’s about $19 a week',
+    price: 'From $249',
+    priceNote: '91 days · one payment · about $19 a week',
     desc: 'Everything you need to understand nutrition and put it into practice yourself, one small step at a time.',
     points: [
       '91 days of short video lessons: Week 0 to get set up, then one new topic a week',
@@ -347,69 +356,61 @@ const EDUCATION_CARDS = [
       'Weekly progress check-ins with photos, so you can see how far you’ve come',
       'Choose your path: Plan and Swap, Track Serves, or Protein + Calories',
     ],
-    button: 'Start Self-guided',
-    service: 'The Prokol Method — Self-guided',
-    joinCode: '6bvg7vhj',
+    bestFor: 'Best for: you want to understand the why and you’re happy to work through it on your own.',
   },
   {
     tag: 'Most support',
     title: 'Guided',
-    subtitle: 'with weekly replies on your progress check',
-    priceLabel: '91 days · one payment',
-    price: '$449',
-    priceNote: 'for the full 91 days, with weekly replies',
-    priceWeekly: 'That’s about $35 a week',
+    price: 'From $449',
+    priceNote: '91 days · one payment · about $35 a week',
     desc: 'Everything in Self-guided, plus me reading your check-in and replying every week, so you’re never doing it alone.',
     points: [
-      'Everything in Self-guided',
+      'Everything in Self-guided, plus:',
       'A personal reply from me to your weekly in-app progress check, every week for 91 days',
       'Feedback on your progress photos, habits, energy, sleep and hunger',
       'Answers to your questions, so you’re never stuck figuring it out alone',
       'Course-correct early, so small slips don’t turn into big ones',
     ],
-    button: 'Start Guided',
-    service: 'The Prokol Method — Guided',
-    joinCode: 'aqql9gvq',
+    bestFor: 'Best for: you want someone reading your week and telling you what to change.',
     highlight: true,
   },
+]
+
+// The columns of the pricing matrix. Training adds a different amount to
+// each row (+$100 on Self-guided, +$150 on Guided, because the weekly
+// replies then cover training too), so unlike the 1:1 page the column
+// header can't carry one figure — the cells do.
+const TRAINING_OPTIONS = [
   {
-    tag: 'Add training alongside it',
-    title: 'Self-guided + Training',
-    subtitle: '91 days nutrition + 12 weeks training',
-    priceLabel: '91 days · one payment',
-    price: '$349',
-    priceNote: 'for the full program',
-    priceWeekly: 'That’s about $27 a week',
-    desc: 'Everything in Self-guided, plus a structured training program to work alongside it, delivered the same way — in the app, at your own pace.',
-    points: [
-      'Everything in Self-guided',
-      '2 x 6-week training blocks, delivered in the Prokol app',
-      'Progressive programming that builds across both blocks',
-      'Train and eat from the same plan, with nothing to coordinate yourself',
-    ],
-    button: 'Start Self-guided + Training',
-    service: 'The Prokol Method — Self-guided + Training',
-    joinCode: 'jj7rw7mv',
+    title: 'Nutrition only',
+    desc: 'The 91-day nutrition program on its own.',
   },
   {
-    tag: 'Most complete',
-    title: 'Guided + Training',
-    subtitle: 'with weekly replies on your progress check',
-    priceLabel: '91 days · one payment',
-    price: '$599',
-    priceNote: 'for the full program, with weekly check-in replies',
-    priceWeekly: 'That’s about $46 a week',
-    desc: 'Everything in Guided, plus a structured training program and weekly replies that cover both.',
-    points: [
-      'Everything in Guided',
-      '2 x 6-week training blocks, delivered in the Prokol app',
-      'Weekly check-in replies cover your training as well as your nutrition',
-      'Progressive programming that builds across both blocks',
+    title: '+ Training',
+    desc: '2 × 6-week training blocks delivered in the Prokol app, progressive across both. You train and eat from the same plan, with nothing to coordinate yourself.',
+    detail: 'On Guided, your weekly replies cover your training as well',
+  },
+]
+
+const METHOD_MATRIX: {
+  label: string
+  highlight?: boolean
+  cells: { price: string; weekly: string; joinCode: string }[]
+}[] = [
+  {
+    label: 'Self-guided',
+    cells: [
+      { price: '$249', weekly: '~$19 a week', joinCode: '6bvg7vhj' },
+      { price: '$349', weekly: '~$27 a week', joinCode: 'jj7rw7mv' },
     ],
-    button: 'Start Guided + Training',
-    service: 'The Prokol Method — Guided + Training',
-    joinCode: 'hq29f2n2',
+  },
+  {
+    label: 'Guided',
     highlight: true,
+    cells: [
+      { price: '$449', weekly: '~$35 a week', joinCode: 'aqql9gvq' },
+      { price: '$599', weekly: '~$46 a week', joinCode: 'hq29f2n2' },
+    ],
   },
 ]
 
@@ -1004,37 +1005,39 @@ export function MethodPanel() {
         </div>
       </div>
 
-      {/* Pricing — scroll-mt keeps the first card clear of the header when
-          someone jumps here from "Start Week 0". */}
-      <div id="pricing" className="grid md:grid-cols-2 gap-5 mt-16 pt-16 scroll-mt-24" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
-        {EDUCATION_CARDS.map((t) => (
+      {/* Choose your support — scroll-mt keeps the heading clear of the
+          header when someone jumps here from "Start Week 0". */}
+      <div id="pricing" className="mt-16 pt-16 scroll-mt-24" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your support</p>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your options</p>
+        <p className="text-sm text-center" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          The 91 days are the same either way. The only question is whether I read your week and reply. Training can
+          be added to both — pricing is just below.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-5 mt-8">
+        {EDUCATION_TIERS.map((t) => (
           <div
             key={t.title}
             className="rounded-2xl p-7 flex flex-col"
             style={t.highlight ? { background: BERRY_DEEP, color: '#fff' } : { background: '#fff', border: '1px solid rgba(33,26,23,0.08)' }}
           >
             <span
-              className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-4"
+              className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-4 self-start"
               style={t.highlight ? { background: 'rgba(255,255,255,0.15)', color: '#fff' } : { background: 'rgba(29,158,117,0.1)', color: BERRY }}
             >
               {t.tag}
             </span>
-            <p className="font-bold text-lg" style={{ fontFamily: HEAD }}>{t.title}</p>
-            <p className="text-sm font-normal mb-4" style={{ color: t.highlight ? 'rgba(255,255,255,0.8)' : INK_SOFT }}>{t.subtitle}</p>
+            <p className="font-bold text-lg mb-3" style={{ fontFamily: HEAD }}>{t.title}</p>
 
-            <div className="mb-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: t.highlight ? 'rgba(255,255,255,0.85)' : BERRY }}>
-                {t.priceLabel}
-              </p>
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="font-black" style={{ fontFamily: HEAD, fontSize: '2rem', lineHeight: 1, color: t.highlight ? '#fff' : INK }}>{t.price}</span>
-                <span className="text-xs" style={{ color: t.highlight ? 'rgba(255,255,255,0.75)' : INK_SOFT }}>{t.priceNote}</span>
-              </div>
-              <p className="text-xs mt-1.5" style={{ color: t.highlight ? 'rgba(255,255,255,0.55)' : 'rgba(33,26,23,0.4)' }}>{t.priceWeekly}</p>
+            <div className="mb-4 flex items-baseline gap-2 flex-wrap">
+              <span className="font-black" style={{ fontFamily: HEAD, fontSize: '2rem', lineHeight: 1, color: t.highlight ? '#fff' : INK }}>{t.price}</span>
+              <span className="text-xs" style={{ color: t.highlight ? 'rgba(255,255,255,0.75)' : INK_SOFT }}>{t.priceNote}</span>
             </div>
 
             <p className="text-sm leading-relaxed mb-4" style={{ color: t.highlight ? 'rgba(255,255,255,0.8)' : INK_SOFT }}>{t.desc}</p>
-            <ul className="space-y-1.5 mb-5 flex-1">
+            <ul className="space-y-1.5 mb-4">
               {t.points.map((p) => (
                 <li key={p} className="flex items-start gap-2 text-xs" style={{ color: t.highlight ? 'rgba(255,255,255,0.75)' : INK_SOFT }}>
                   <span className="mt-1 w-1 h-1 rounded-full flex-shrink-0" style={{ background: t.highlight ? 'rgba(255,255,255,0.6)' : BERRY }} />
@@ -1042,18 +1045,87 @@ export function MethodPanel() {
                 </li>
               ))}
             </ul>
-            {/* Straight to sign-up and payment. The code identifies the
-                package, which decides the price, the autoflows the buyer is
-                enrolled in, and the tag that lands on their record. */}
-            <Link
-              href={`/org/join/${t.joinCode}`}
-              className="block w-full text-center px-5 py-3 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
-              style={t.highlight ? { background: '#fff', color: BERRY_DEEP } : { background: BERRY, color: '#fff' }}
-            >
-              {t.button}
-            </Link>
+
+            <p className="text-xs leading-relaxed flex-1" style={{ color: t.highlight ? 'rgba(255,255,255,0.55)' : 'rgba(33,26,23,0.45)' }}>{t.bestFor}</p>
           </div>
         ))}
+      </div>
+
+      {/* Choose your training + pricing — support crossed with training */}
+      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your training + pricing</p>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your pricing</p>
+        <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Pick your support (rows), then whether you&apos;d like training alongside it (columns). One payment, 91
+          days, no subscription.
+        </p>
+
+        <div className="-mx-6 px-6 overflow-x-auto">
+          <table className="w-full text-left" style={{ minWidth: 680, borderCollapse: 'separate', borderSpacing: 0 }}>
+            <thead>
+              <tr>
+                <th className="p-3 align-bottom" style={{ width: '22%' }}>
+                  <span className="text-xs font-bold" style={{ fontFamily: HEAD, color: INK_SOFT }}>
+                    Would you like training alongside it?
+                  </span>
+                </th>
+                {TRAINING_OPTIONS.map((o) => (
+                  <th key={o.title} className="p-3 align-top" style={{ width: '39%' }}>
+                    <p className="text-xs font-bold mb-2" style={{ fontFamily: HEAD, color: INK }}>{o.title}</p>
+                    <p className="text-xs font-normal leading-relaxed" style={{ color: INK_SOFT }}>{o.desc}</p>
+                    {o.detail && (
+                      <p className="text-xs font-normal leading-relaxed mt-1" style={{ color: 'rgba(33,26,23,0.45)' }}>({o.detail})</p>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {METHOD_MATRIX.map((row) => (
+                <tr key={row.label}>
+                  <th
+                    className="p-3 text-xs font-bold align-middle"
+                    style={{ fontFamily: HEAD, color: row.highlight ? BERRY_DEEP : INK, borderTop: '1px solid rgba(33,26,23,0.08)' }}
+                  >
+                    {row.label}
+                  </th>
+                  {row.cells.map((cell, i) => (
+                    <td
+                      key={TRAINING_OPTIONS[i].title}
+                      className="p-3 align-middle"
+                      style={{
+                        borderTop: '1px solid rgba(33,26,23,0.08)',
+                        background: row.highlight ? 'rgba(29,158,117,0.05)' : undefined,
+                      }}
+                    >
+                      <div className="flex items-baseline gap-2 flex-wrap mb-2">
+                        <span className="font-black" style={{ fontFamily: HEAD, fontSize: '1.5rem', color: row.highlight ? BERRY_DEEP : INK }}>
+                          {cell.price}
+                        </span>
+                        <span className="text-xs" style={{ color: 'rgba(33,26,23,0.45)' }}>{cell.weekly}</span>
+                      </div>
+                      {/* Straight to sign-up and payment. The code identifies
+                          the package, which decides the price, the autoflows
+                          the buyer is enrolled in, and the tag that lands on
+                          their record. */}
+                      <Link
+                        href={`/org/join/${cell.joinCode}`}
+                        className="inline-block px-5 py-2.5 rounded-full text-xs font-bold transition-opacity hover:opacity-90"
+                        style={row.highlight ? { background: BERRY_DEEP, color: '#fff' } : { background: BERRY, color: '#fff' }}
+                      >
+                        Start {row.label}{i === 1 ? ' + Training' : ''}
+                      </Link>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-xs text-center mt-5" style={{ color: 'rgba(33,26,23,0.45)', maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
+          Not sure which fits? Start Self-guided and get in touch any time — you won&apos;t be stuck with the wrong one.
+        </p>
       </div>
 
       {/* Closing banner */}
