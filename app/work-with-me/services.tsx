@@ -335,46 +335,11 @@ const GYM_FAQS = [
 // training) were never named.
 //
 // They are two choices, the same shape as the 1:1 page: support level
-// (EDUCATION_TIERS) crossed with training (TRAINING_OPTIONS), and
-// METHOD_MATRIX is one against the other. Every cell carries the join
-// code for that combination — those codes are what set the price, the
-// autoflows the buyer is enrolled in and the tag on their record, so a
-// cell without one would be a package nobody can buy.
-const EDUCATION_TIERS = [
-  {
-    tag: 'Learn at your own pace',
-    title: 'Self-guided',
-    price: 'From $249',
-    priceNote: '91 days · one payment · about $19 a week',
-    desc: 'Everything you need to understand nutrition and put it into practice yourself, one small step at a time.',
-    points: [
-      '91 days of short video lessons: Week 0 to get set up, then one new topic a week',
-      'One simple habit each week, matched to the path you choose',
-      'Your plan, daily serves and targets in the Prokol app, built from your onboarding answers',
-      '24 downloadable guides you keep, from protein and carbs to eating out and sleep',
-      'The women’s health bonus library: your cycle, iron, energy, menopause and bloodwork',
-      'Weekly progress check-ins with photos, so you can see how far you’ve come',
-      'Choose your path: Plan and Swap, Track Serves, or Protein + Calories',
-    ],
-    bestFor: 'Best for: you want to understand the why and you’re happy to work through it on your own.',
-  },
-  {
-    tag: 'Most support',
-    title: 'Guided',
-    price: 'From $449',
-    priceNote: '91 days · one payment · about $35 a week',
-    desc: 'Everything in Self-guided, plus me reading your check-in and replying every week, so you’re never doing it alone.',
-    points: [
-      'Everything in Self-guided, plus:',
-      'A personal reply from me to your weekly in-app progress check, every week for 91 days',
-      'Feedback on your progress photos, habits, energy, sleep and hunger',
-      'Answers to your questions, so you’re never stuck figuring it out alone',
-      'Course-correct early, so small slips don’t turn into big ones',
-    ],
-    bestFor: 'Best for: you want someone reading your week and telling you what to change.',
-    highlight: true,
-  },
-]
+// (the METHOD_MATRIX rows) crossed with training (TRAINING_OPTIONS).
+// Every cell carries the join code for that combination — those codes
+// are what set the price, the autoflows the buyer is enrolled in and the
+// tag on their record, so a cell without one would be a package nobody
+// can buy.
 
 // The columns of the pricing matrix. Training adds a different amount to
 // each row (+$100 on Self-guided, +$150 on Guided, because the weekly
@@ -396,12 +361,14 @@ const TRAINING_OPTIONS = [
 // once above the prices so the matrix itself only has to carry the one
 // thing that differs — whether I read your week and reply.
 const METHOD_INCLUDED = [
-  '91 days of short video lessons',
-  'One simple habit each week',
-  'Your plan, serves and targets in the app',
-  '24 downloadable guides you keep',
-  'The women’s health bonus library',
-  'Weekly progress check-ins with photos',
+  '91 days of short video lessons — Week 0 to get set up, then one new topic a week',
+  'One simple habit each week, matched to the path you choose',
+  'Your plan, daily serves and targets in the Prokol app, built from your onboarding answers',
+  '24 downloadable guides you keep, from protein and carbs to eating out and sleep',
+  'The women’s health bonus library: your cycle, iron, energy, menopause and bloodwork',
+  'Weekly progress check-ins with photos, so you can see how far you’ve come',
+  'Choose your path: Plan and Swap, Track Serves, or Protein + Calories',
+  'Yours for the full 91 days — one payment, no subscription',
 ]
 
 const METHOD_MATRIX: {
@@ -414,7 +381,7 @@ const METHOD_MATRIX: {
   {
     label: 'Self-guided',
     replies: false,
-    repliesNote: 'No personal replies — you work through it yourself',
+    repliesNote: 'No personal replies — you work through the 91 days on your own, at your own pace',
     cells: [
       { price: '$249', weekly: '~$19 a week', joinCode: '6bvg7vhj' },
       { price: '$349', weekly: '~$27 a week', joinCode: 'jj7rw7mv' },
@@ -423,7 +390,8 @@ const METHOD_MATRIX: {
   {
     label: 'Guided',
     replies: true,
-    repliesNote: 'Personal replies — I read your check-in and write back, every week for 91 days',
+    repliesNote:
+      'Personal replies — I read your weekly check-in and write back, every week for 91 days: feedback on your photos, habits, energy, sleep and hunger, answers to your questions, and a course-correct before a small slip turns into a big one',
     highlight: true,
     cells: [
       { price: '$449', weekly: '~$35 a week', joinCode: 'aqql9gvq' },
@@ -1023,54 +991,17 @@ export function MethodPanel() {
         </div>
       </div>
 
-      {/* Choose your support — scroll-mt keeps the heading clear of the
-          header when someone jumps here from "Start Week 0". */}
+      {/* Choose your training + pricing — support crossed with training.
+          scroll-mt keeps the heading clear of the sticky header when
+          someone jumps here from "Start Week 0".
+
+          There used to be a "Your options" pair of cards above this, one
+          per support level. They listed the same six things the bubble
+          below now lists, so a buyer read the full contents of the course
+          three times before reaching a price. The cards are gone; what
+          was only on them — the detail of what a Guided reply covers —
+          moved onto the Guided row of the matrix. */}
       <div id="pricing" className="mt-16 pt-16 scroll-mt-24" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
-        <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your support</p>
-        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your options</p>
-        <p className="text-sm text-center" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
-          The 91 days are the same either way. The only question is whether I read your week and reply. Training can
-          be added to both — pricing is just below.
-        </p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-5 mt-8">
-        {EDUCATION_TIERS.map((t) => (
-          <div
-            key={t.title}
-            className="rounded-2xl p-7 flex flex-col"
-            style={t.highlight ? { background: BERRY_DEEP, color: '#fff' } : { background: '#fff', border: '1px solid rgba(33,26,23,0.08)' }}
-          >
-            <span
-              className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-4 self-start"
-              style={t.highlight ? { background: 'rgba(255,255,255,0.15)', color: '#fff' } : { background: 'rgba(29,158,117,0.1)', color: BERRY }}
-            >
-              {t.tag}
-            </span>
-            <p className="font-bold text-lg mb-3" style={{ fontFamily: HEAD }}>{t.title}</p>
-
-            <div className="mb-4 flex items-baseline gap-2 flex-wrap">
-              <span className="font-black" style={{ fontFamily: HEAD, fontSize: '2rem', lineHeight: 1, color: t.highlight ? '#fff' : INK }}>{t.price}</span>
-              <span className="text-xs" style={{ color: t.highlight ? 'rgba(255,255,255,0.75)' : INK_SOFT }}>{t.priceNote}</span>
-            </div>
-
-            <p className="text-sm leading-relaxed mb-4" style={{ color: t.highlight ? 'rgba(255,255,255,0.8)' : INK_SOFT }}>{t.desc}</p>
-            <ul className="space-y-1.5 mb-4">
-              {t.points.map((p) => (
-                <li key={p} className="flex items-start gap-2 text-xs" style={{ color: t.highlight ? 'rgba(255,255,255,0.75)' : INK_SOFT }}>
-                  <span className="mt-1 w-1 h-1 rounded-full flex-shrink-0" style={{ background: t.highlight ? 'rgba(255,255,255,0.6)' : BERRY }} />
-                  {p}
-                </li>
-              ))}
-            </ul>
-
-            <p className="text-xs leading-relaxed flex-1" style={{ color: t.highlight ? 'rgba(255,255,255,0.55)' : 'rgba(33,26,23,0.45)' }}>{t.bestFor}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Choose your training + pricing — support crossed with training */}
-      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
         <p className="text-[10px] font-bold uppercase tracking-widest mb-2 text-center" style={{ color: BERRY }}>Choose your training + pricing</p>
         <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your pricing</p>
         <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 580, marginLeft: 'auto', marginRight: 'auto' }}>
