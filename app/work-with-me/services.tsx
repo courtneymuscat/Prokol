@@ -392,13 +392,29 @@ const TRAINING_OPTIONS = [
   },
 ]
 
+// What every package gets, whichever cell of the matrix you buy. Stated
+// once above the prices so the matrix itself only has to carry the one
+// thing that differs — whether I read your week and reply.
+const METHOD_INCLUDED = [
+  '91 days of short video lessons',
+  'One simple habit each week',
+  'Your plan, serves and targets in the app',
+  '24 downloadable guides you keep',
+  'The women’s health bonus library',
+  'Weekly progress check-ins with photos',
+]
+
 const METHOD_MATRIX: {
   label: string
+  replies: boolean
+  repliesNote: string
   highlight?: boolean
   cells: { price: string; weekly: string; joinCode: string }[]
 }[] = [
   {
     label: 'Self-guided',
+    replies: false,
+    repliesNote: 'No personal replies — you work through it yourself',
     cells: [
       { price: '$249', weekly: '~$19 a week', joinCode: '6bvg7vhj' },
       { price: '$349', weekly: '~$27 a week', joinCode: 'jj7rw7mv' },
@@ -406,6 +422,8 @@ const METHOD_MATRIX: {
   },
   {
     label: 'Guided',
+    replies: true,
+    repliesNote: 'Personal replies — I read your check-in and write back, every week for 91 days',
     highlight: true,
     cells: [
       { price: '$449', weekly: '~$35 a week', joinCode: 'aqql9gvq' },
@@ -1060,17 +1078,41 @@ export function MethodPanel() {
           days, no subscription.
         </p>
 
+        {/* The baseline, said once. Everything below it is the same program
+            — the rows differ only on whether I reply to your week. */}
+        <div
+          className="mx-auto rounded-[1.5rem] px-7 py-6 mb-8"
+          style={{ background: 'rgba(29,158,117,0.08)', border: '1px solid rgba(29,158,117,0.18)', maxWidth: 720 }}
+        >
+          <p className="text-[10px] font-bold uppercase tracking-widest mb-3 text-center" style={{ color: BERRY }}>
+            Every package includes
+          </p>
+          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+            {METHOD_INCLUDED.map((item) => (
+              <li key={item} className="flex items-start gap-2 text-sm" style={{ color: INK }}>
+                <svg className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: BERRY }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-center mt-4" style={{ color: 'rgba(33,26,23,0.5)' }}>
+            The only difference between the two rows below is whether I read your week and write back.
+          </p>
+        </div>
+
         <div className="-mx-6 px-6 overflow-x-auto">
           <table className="w-full text-left" style={{ minWidth: 680, borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead>
               <tr>
-                <th className="p-3 align-bottom" style={{ width: '22%' }}>
+                <th className="p-3 align-bottom" style={{ width: '30%' }}>
                   <span className="text-xs font-bold" style={{ fontFamily: HEAD, color: INK_SOFT }}>
                     Would you like training alongside it?
                   </span>
                 </th>
                 {TRAINING_OPTIONS.map((o) => (
-                  <th key={o.title} className="p-3 align-top" style={{ width: '39%' }}>
+                  <th key={o.title} className="p-3 align-top" style={{ width: '35%' }}>
                     <p className="text-xs font-bold mb-2" style={{ fontFamily: HEAD, color: INK }}>{o.title}</p>
                     <p className="text-xs font-normal leading-relaxed" style={{ color: INK_SOFT }}>{o.desc}</p>
                     {o.detail && (
@@ -1084,10 +1126,26 @@ export function MethodPanel() {
               {METHOD_MATRIX.map((row) => (
                 <tr key={row.label}>
                   <th
-                    className="p-3 text-xs font-bold align-middle"
-                    style={{ fontFamily: HEAD, color: row.highlight ? BERRY_DEEP : INK, borderTop: '1px solid rgba(33,26,23,0.08)' }}
+                    className="p-3 align-middle"
+                    style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}
                   >
-                    {row.label}
+                    <p className="text-sm font-bold mb-1.5" style={{ fontFamily: HEAD, color: row.highlight ? BERRY_DEEP : INK }}>
+                      {row.label}
+                    </p>
+                    {/* The one thing that separates the rows, said on the row
+                        itself — the prices alone never showed it. */}
+                    <span className="flex items-start gap-1.5 text-xs font-normal leading-relaxed" style={{ color: row.replies ? BERRY_DEEP : 'rgba(33,26,23,0.45)' }}>
+                      {row.replies ? (
+                        <svg className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      )}
+                      {row.repliesNote}
+                    </span>
                   </th>
                   {row.cells.map((cell, i) => (
                     <td
