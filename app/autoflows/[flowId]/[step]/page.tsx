@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, useMemo, use } from 'react'
 import TargetCalculatorWidget, { type TargetCalcData } from './TargetCalculatorWidget'
 import { PATH_KEYS, PATH_LABELS, type PathKey } from '@/lib/autoflowPaths'
 
@@ -26,6 +26,10 @@ type Resource = {
 type Task = {
   id: string
   label: string
+  // Set by the coach on tasks that won't apply to everyone ("if you have
+  // a cycle", "optional weigh-ins"). Those still show, but they don't
+  // hold the step shut — see `outstandingTasks`.
+  optional?: boolean
   link_type?: 'resource' | 'form' | 'url' | null
   link_url?: string | null
   link_label?: string | null
@@ -284,6 +288,14 @@ export default function AutoflowStepPage({ params }: { params: Promise<{ flowId:
     setIsDirty(true)
   }
 
+  // Required tasks still waiting to be ticked. Gates the submit button
+  // and names the count under it, so the rule is visible before someone
+  // hits a wall rather than only after.
+  const outstandingTasks = useMemo(
+    () => (data?.tasks ?? []).filter(t => !t.optional && !checkedTasks.has(t.id)),
+    [data?.tasks, checkedTasks],
+  )
+
   function confirmLeave(href: string) {
     if (!isDirty || confirm('You have unsaved answers. Leave without submitting?')) {
       window.location.href = href
@@ -297,6 +309,18 @@ export default function AutoflowStepPage({ params }: { params: Promise<{ flowId:
     const missing = allQuestions.filter(q => !NON_ANSWERABLE.has(q.type) && q.required && !answers[q.id]?.trim())
     if (missing.length > 0) {
       setError(`Please answer all required questions (${missing.length} remaining).`)
+      return
+    }
+    // Tasks are the work of the step, not a checklist to breeze past —
+    // a step used to submit happily with every box unticked. Optional
+    // tasks are excluded, since a client they don't apply to could
+    // never truthfully tick them and would be stuck here forever.
+    if (outstandingTasks.length > 0) {
+      setError(
+        outstandingTasks.length === 1
+          ? 'One task is still unticked — tick it off once you’ve done it.'
+          : `${outstandingTasks.length} tasks are still unticked — tick them off once you’ve done them.`,
+      )
       return
     }
     setError(null)
@@ -630,6 +654,9 @@ export default function AutoflowStepPage({ params }: { params: Promise<{ flowId:
                       onChange={e => toggleTask(task.id, e.target.checked)} />
                     <span className={`text-sm transition-colors ${checkedTasks.has(task.id) ? 'line-through text-gray-400' : 'text-gray-800'}`}>
                       {task.label}
+                      {task.optional && !checkedTasks.has(task.id) && (
+                        <span className="ml-1.5 text-xs text-gray-400">(optional)</span>
+                      )}
                     </span>
                   </label>
                   {task.link_type && task.link_url && (
@@ -709,11 +736,19 @@ export default function AutoflowStepPage({ params }: { params: Promise<{ flowId:
 
         <button
           onClick={submit}
-          disabled={submitting}
-          className="w-full bg-gray-900 text-white py-3 rounded-xl text-sm font-semibold hover:bg-gray-700 disabled:opacity-50 transition-colors"
+          disabled={submitting || outstandingTasks.length > 0}
+          className="w-full bg-gray-900 text-white py-3 rounded-xl text-sm font-semibold hover:bg-gray-700 disabled:opacity-50 disabled:hover:bg-gray-900 disabled:cursor-not-allowed transition-colors"
         >
           {submitting ? 'Submitting…' : isResubmit ? 'Update response' : allQuestions.some(q => q.type !== 'note' && q.type !== 'section') || (data.tasks ?? []).length > 0 ? 'Submit' : 'Mark as done'}
         </button>
+
+        {(data.tasks ?? []).length > 0 && (
+          <p className={`text-xs text-center px-2 -mt-1 ${outstandingTasks.length > 0 ? 'text-gray-700 font-medium' : 'text-gray-500'}`}>
+            {outstandingTasks.length > 0
+              ? `Tick off all your tasks above to submit — ${outstandingTasks.length} still to go.`
+              : 'All tasks ticked — you’re good to submit.'}
+          </p>
+        )}
 
         {!isResubmit && (
           <p className="text-xs text-gray-500 text-center px-2 -mt-1">

@@ -37,6 +37,12 @@ const REPORT_ELIGIBLE_TYPES = new Set<QuestionType>(['text', 'textarea', 'number
 type Task = {
   id: string
   label: string
+  // A client can't submit the step until every task is ticked, so a task
+  // they can't truthfully tick would strand them. Mark anything
+  // conditional optional — "if you have a cycle", "if bloods are part of
+  // your package", "optional weigh-ins" — and it stops being a blocker
+  // while still showing on their list.
+  optional?: boolean
   link_type?: 'resource' | 'form' | 'url' | null
   link_url?: string | null
   link_label?: string | null
@@ -795,6 +801,18 @@ function TaskCard({ task, onChange, onDelete, onMoveUp, onMoveDown, canMoveUp, c
           placeholder="Task description…"
           className="flex-1 text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none"
         />
+        <label
+          className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer flex-shrink-0"
+          title="Clients must tick every task before they can submit the step. Tick this for anything that won't apply to everyone, so it never blocks them."
+        >
+          <input
+            type="checkbox"
+            checked={task.optional ?? false}
+            onChange={e => onChange({ ...task, optional: e.target.checked })}
+            className="rounded"
+          />
+          Optional
+        </label>
         <button onClick={onDelete} className="text-gray-300 hover:text-red-400 transition-colors flex-shrink-0">
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
