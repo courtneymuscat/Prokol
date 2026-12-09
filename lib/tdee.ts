@@ -69,7 +69,24 @@ export function calcTDEE(age: number, sex: TDEESex, height_cm: number, weight_kg
   return { bmr: Math.round(bmr), tdee }
 }
 
-export function calcMacros(tdee: number, weight_kg: number, goal: TDEEGoal, adjustmentPct: number) {
+/**
+ * The lowest daily calorie target this calculator will produce.
+ *
+ * Fat loss takes a percentage off TDEE, and nothing stopped the result
+ * going anywhere. Re-running the calculator compounds it: lose weight,
+ * recalculate, lower TDEE, take the same percentage off again. Each
+ * round looks reasonable on its own and the end point isn't.
+ *
+ * BMR is the floor because it's what the body burns doing nothing at
+ * all — eating under it isn't a deficit, it's a hole. Pass `bmr` to
+ * calcMacros and the result is clamped, with `flooredAtBmr` set so the
+ * screen can say why the number stopped moving.
+ *
+ * Deliberately NOT applied to the coach-side copies of this calculator
+ * (TDEESection, ClientTabs) — Court setting a client's target below BMR
+ * on purpose is a clinical judgement, not an accident.
+ */
+export function calcMacros(tdee: number, weight_kg: number, goal: TDEEGoal, adjustmentPct: number, bmr?: number) {
   let targetCals: number
   let proteinG: number
   let fatG: number
@@ -90,8 +107,13 @@ export function calcMacros(tdee: number, weight_kg: number, goal: TDEEGoal, adju
     proteinG = Math.round(weight_kg * 1.6)
     fatG = Math.round(weight_kg * 0.8)
   }
+  // Clamp before the carb split, or carbs get worked out from a number
+  // the client is never actually shown.
+  const flooredAtBmr = bmr != null && targetCals < bmr
+  if (flooredAtBmr) targetCals = Math.round(bmr)
+
   const carbCals = Math.max(targetCals - proteinG * 4 - fatG * 9, 0)
-  return { targetCals, proteinG, carbG: Math.round(carbCals / 4), fatG }
+  return { targetCals, proteinG, carbG: Math.round(carbCals / 4), fatG, flooredAtBmr }
 }
 
 export function defaultAdjPct(goal: TDEEGoal | null) {

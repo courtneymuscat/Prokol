@@ -141,8 +141,10 @@ export default function TargetCalculatorWidget({
   const tdeeResult = statsComplete
     ? calcTDEE(parseFloat(age), sex as TDEESex, parseFloat(heightCm), parseFloat(weightKg), activities, parseFloat(stepsPerDay) || 0)
     : null
+  // Passing bmr turns on the floor — see calcMacros. Without it a
+  // re-run after weight loss can keep walking the target down.
   const macros = tdeeResult && goal
-    ? calcMacros(tdeeResult.tdee, parseFloat(weightKg), goal as TDEEGoal, adjustmentPct)
+    ? calcMacros(tdeeResult.tdee, parseFloat(weightKg), goal as TDEEGoal, adjustmentPct, tdeeResult.bmr)
     : null
 
   async function submit() {
@@ -361,6 +363,16 @@ export default function TargetCalculatorWidget({
             <p className="text-[10px] text-gray-500 uppercase tracking-wide">Fat</p>
           </div>
         </div>
+      )}
+
+      {/* Says why the number stopped where it did, rather than letting
+          someone wonder why a bigger deficit changed nothing. */}
+      {macros?.flooredAtBmr && (
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+          We&apos;ve held your calories at {macros.targetCals}, which is what your body uses at rest. A bigger
+          deficit than this doesn&apos;t speed things up — it just leaves less to train, recover and think on.
+          Message Court if you want to talk it through.
+        </p>
       )}
 
       {error && <p className="text-xs text-red-500">{error}</p>}

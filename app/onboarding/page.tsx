@@ -83,7 +83,10 @@ function calcTDEE(
   return { bmr: Math.round(bmr), tdee }
 }
 
-function calcMacros(tdee: number, weight_kg: number, goal: Goal, adjustmentPct: number) {
+// `bmr` turns on the same floor as lib/tdee.ts calcMacros — see the
+// reasoning there. This is the other place a client sets their own
+// target, so it gets the same guard.
+function calcMacros(tdee: number, weight_kg: number, goal: Goal, adjustmentPct: number, bmr?: number) {
   let targetCals: number
   let proteinG: number
   let fatG: number
@@ -106,12 +109,15 @@ function calcMacros(tdee: number, weight_kg: number, goal: Goal, adjustmentPct: 
     fatG       = Math.round(weight_kg * 0.8)
   }
 
+  const flooredAtBmr = bmr != null && targetCals < bmr
+  if (flooredAtBmr) targetCals = Math.round(bmr)
+
   const proteinCals = proteinG * 4
   const fatCals     = fatG * 9
   const carbCals    = Math.max(targetCals - proteinCals - fatCals, 0)
   const carbG       = Math.round(carbCals / 4)
 
-  return { targetCals, proteinG, carbG, fatG }
+  return { targetCals, proteinG, carbG, fatG, flooredAtBmr }
 }
 
 // ── UI helpers ────────────────────────────────────────────────────────────
@@ -206,7 +212,7 @@ export default function OnboardingPage() {
     : null
 
   const macros = tdeeResult && form.goal
-    ? calcMacros(tdeeResult.tdee, parseFloat(form.weight_kg), form.goal, adjustmentPct)
+    ? calcMacros(tdeeResult.tdee, parseFloat(form.weight_kg), form.goal, adjustmentPct, tdeeResult.bmr)
     : null
 
   // ── Activity helpers ──
