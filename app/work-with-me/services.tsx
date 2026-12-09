@@ -196,6 +196,43 @@ const SUPPORT_FLOW = {
 const COACHING_DISCLAIMER =
   'I’m an Accredited Sports Nutritionist. Blood work, biofeedback and cycle data are interpreted for nutrition and performance optimisation only — not for medical diagnosis or treatment. I refer to GPs, endocrinologists and sports doctors where appropriate, and work alongside your medical team, not in place of them.'
 
+// Scope of practice, said plainly and in the open rather than as the
+// grey footnote this used to be.
+//
+// The 1:1 page is the one that talks about ordering blood panels, so it
+// is the page where a GP — or a client's GP, sent the link — is most
+// likely to wonder whether a nutritionist is working outside her lane.
+// Leaving the answer in 12px text at the bottom of a long page was
+// asking them to go looking for it.
+const COACHING_SCOPE = {
+  title: 'How I work, and where I stop',
+  intro:
+    'I’m an Accredited Sports Nutritionist. What you get from me is nutrition education and a nutrition plan — not a medical assessment.',
+  points: [
+    {
+      t: 'I don’t diagnose or treat.',
+      d: 'I don’t diagnose, treat or manage medical conditions, and I don’t prescribe, change or advise on your medication.',
+    },
+    {
+      t: 'Bloods are read through a nutrition lens.',
+      d: 'I look for patterns relevant to fuelling, energy, iron, recovery and your cycle. A result can sit inside the lab’s range and still be worth addressing nutritionally — that’s the space I work in. It isn’t a diagnosis, and it never replaces your GP’s reading of the same result.',
+    },
+    {
+      t: 'Pathology is reviewed independently of me.',
+      d: 'Panels are ordered through an accredited provider and a clinician reviews every result. If something needs medical attention they contact you directly, and it goes to your GP.',
+    },
+    {
+      t: 'Anything out of range goes to your GP.',
+      d: 'I’ll help you take it there, and I’m glad to share what I’ve found with your treating team so you’re not the one relaying it.',
+    },
+    {
+      t: 'I refer on.',
+      d: 'GPs, endocrinologists and sports doctors, whenever something belongs with them rather than with me.',
+    },
+  ],
+  close: 'I work alongside your medical team, not in place of them.',
+}
+
 const GYM_STATS = [
   { n: '1', label: 'nutritionist on hand, all year' },
   { n: '35', label: 'minutes a week for members' },
@@ -510,10 +547,13 @@ const EDUCATION_FAQS = [
   { q: 'Is it right for medical conditions?', a: 'The Prokol Method is general education, not medical advice. Bloodwork, cycle concerns and anything medical belong with your GP, or with 1:1 coaching.' },
 ]
 
-const SIMPLE_PANELS: Record<Exclude<ServiceKey, 'coaching' | 'education' | 'gyms'>, { icon: string; badge?: string; desc: string }> = {
+const SIMPLE_PANELS: Record<Exclude<ServiceKey, 'coaching' | 'education' | 'gyms'>, { icon: string; badge?: string; desc: string; note?: string }> = {
   seminars: {
     icon: '🎤',
     desc: 'In-person talks for gyms, studios, and teams, or virtual workshops and webinars for anyone who can’t get me in the room. Practical female-health education — the same material I coach 1:1 with, just delivered to a room or a screen full of people at once.',
+    // Said here too: this is the only other page that makes a
+    // female-health claim, and it reaches a whole room at once.
+    note: 'Education only, not medical advice. Nothing delivered in a talk or workshop is a diagnosis or a treatment plan — anything medical belongs with an attendee’s own GP.',
   },
   consulting: {
     icon: '🍱',
@@ -768,6 +808,37 @@ export function CoachingPanel() {
               Download the Bloodwork Guide
             </a>
           )}
+        </div>
+      </div>
+
+      {/* Scope of practice — sits with the bloods, where the question
+          actually arises, rather than as a footnote nobody scrolls to. */}
+      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <div
+          className="mx-auto rounded-[1.5rem] px-7 py-7 md:px-9"
+          style={{ background: '#fff', border: `1px solid ${BERRY}`, maxWidth: 720 }}
+        >
+          <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: BERRY }}>Scope of practice</p>
+          <p className="font-bold text-lg mb-3" style={{ fontFamily: HEAD, color: INK }}>{COACHING_SCOPE.title}</p>
+          <p className="text-sm leading-relaxed mb-5" style={{ color: INK_SOFT }}>{COACHING_SCOPE.intro}</p>
+
+          <ul className="space-y-3.5">
+            {COACHING_SCOPE.points.map((p) => (
+              <li key={p.t} className="flex items-start gap-2.5">
+                <svg className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: BERRY }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+                <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
+                  <span className="font-bold" style={{ color: INK }}>{p.t}</span>{' '}
+                  {p.d}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="text-sm font-semibold leading-relaxed mt-5 pt-5" style={{ color: INK, borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+            {COACHING_SCOPE.close}
+          </p>
         </div>
       </div>
 
@@ -1586,6 +1657,12 @@ export function SimplePanel({ service }: { service: Exclude<ServiceKey, 'coachin
           Get in touch
         </InquiryButton>
       </div>
+
+      {panel.note && (
+        <p className="text-xs leading-relaxed mt-12 mx-auto text-center" style={{ color: 'rgba(33,26,23,0.4)', maxWidth: 620 }}>
+          {panel.note}
+        </p>
+      )}
     </div>
   )
 }
