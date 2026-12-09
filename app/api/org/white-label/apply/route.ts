@@ -71,13 +71,18 @@ export async function POST(req: NextRequest) {
   async function uploadAsset(file: File | null, name: string): Promise<string | null> {
     if (!file || file.size === 0) return null
     if (file.size > MAX_FILE_SIZE) throw new Error(`${name} file too large (max 2 MB)`)
-    const ext = file.name.split('.').pop()
+    const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : 'png'
     const path = `white-label/${profile!.org_id}/${name}.${ext}`
     const { error: uploadError } = await admin.storage
       .from('org-assets')
       .upload(path, file, { upsert: true, contentType: file.type })
-    if (uploadError) return null
+    // Same reasoning as update-branding: swallowing this made a failed
+    // upload indistinguishable from "no file sent", so an application
+    // could be submitted with an asset the applicant believed they'd
+    // attached and nobody would know until approval.
+    if (uploadError) throw new Error(`Couldn’t upload your ${name}: ${uploadError.message}`)
     const { data: urlData } = admin.storage.from('org-assets').getPublicUrl(path)
+    if (!urlData?.publicUrl) throw new Error(`Couldn’t work out a public URL for your ${name}`)
     return urlData.publicUrl
   }
 

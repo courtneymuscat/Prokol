@@ -53,13 +53,21 @@ export async function POST(req: NextRequest) {
   async function uploadAsset(file: File | null, name: string): Promise<string | null> {
     if (!file || file.size === 0) return null
     if (file.size > MAX_FILE_SIZE) throw new Error(`${name} file too large (max 2 MB)`)
-    const ext = file.name.split('.').pop()
+    // An extension-less filename used to produce "logo.undefined", which
+    // uploads fine and then serves as the wrong content type.
+    const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : 'png'
     const path = `white-label/${profile!.org_id}/${name}.${ext}`
     const { error: uploadError } = await admin.storage
       .from('org-assets')
       .upload(path, file, { upsert: true, contentType: file.type })
-    if (uploadError) return null
+    // This used to `return null` on failure, which is the same thing this
+    // function returns for "no file was sent" — so a failed upload fell
+    // through to `?? current.<asset>_url`, kept the old value, and the
+    // route still answered 200. The colours saved, the image silently
+    // didn't, and nothing on screen said so.
+    if (uploadError) throw new Error(`Couldn’t upload your ${name}: ${uploadError.message}`)
     const { data: urlData } = admin.storage.from('org-assets').getPublicUrl(path)
+    if (!urlData?.publicUrl) throw new Error(`Couldn’t work out a public URL for your ${name}`)
     return urlData.publicUrl
   }
 
