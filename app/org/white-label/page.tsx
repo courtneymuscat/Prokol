@@ -259,6 +259,16 @@ export default function WhiteLabelPage() {
 
   const [editSaved, setEditSaved] = useState(false)
 
+  // Every asset lives at a fixed path — logo.png, favicon.png,
+  // app-icon.png — so re-uploading changes the image but not its URL.
+  // The browser therefore serves the copy it already has, and the
+  // "current logo" previews keep showing the picture you just replaced.
+  // That reads as "my upload didn't save" when it saved perfectly well.
+  // Bumping this after each save gives the previews a URL the cache
+  // hasn't seen.
+  const [assetVersion, setAssetVersion] = useState(() => Date.now())
+  const bust = (url: string | null) => (url ? `${url}${url.includes('?') ? '&' : '?'}v=${assetVersion}` : url)
+
   useEffect(() => {
     fetch('/api/org/white-label/status')
       .then(r => r.json())
@@ -395,8 +405,11 @@ export default function WhiteLabelPage() {
     setLogoFile(null)
     setFaviconFile(null)
     setAppIconFile(null)
-    // Refresh so the "current asset" previews reflect what was just uploaded.
-    const refreshed: StatusResponse = await fetch('/api/org/white-label/status').then(r => r.json())
+    // Refresh so the "current asset" previews reflect what was just
+    // uploaded — and give them a URL the browser cache hasn't seen, or
+    // they'll redraw the image that was there before (see assetVersion).
+    setAssetVersion(Date.now())
+    const refreshed: StatusResponse = await fetch('/api/org/white-label/status', { cache: 'no-store' }).then(r => r.json())
     setStatus(refreshed)
   }
 
@@ -579,9 +592,9 @@ export default function WhiteLabelPage() {
                 supportEmail={supportEmail} setSupportEmail={setSupportEmail}
                 setLogoFile={setLogoFile} setFaviconFile={setFaviconFile} setAppIconFile={setAppIconFile}
                 appIconFile={appIconFile} appIconBackground={appIconBackground} setAppIconBackground={setAppIconBackground}
-                currentLogoUrl={liveBranding.logo_url}
-                currentFaviconUrl={liveBranding.favicon_url}
-                currentAppIconUrl={liveBranding.app_icon_url}
+                currentLogoUrl={bust(liveBranding.logo_url)}
+                currentFaviconUrl={bust(liveBranding.favicon_url)}
+                currentAppIconUrl={bust(liveBranding.app_icon_url)}
               />
 
               <button
