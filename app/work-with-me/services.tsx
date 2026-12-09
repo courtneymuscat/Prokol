@@ -357,6 +357,40 @@ const TRAINING_OPTIONS = [
   },
 ]
 
+// What the weekly progress check watches for. These are the real flag
+// categories configured on "The Prokol Method - Progress Check"
+// (lib/checkinFlags.ts), written the way a client would say them rather
+// than by their internal ids — low_habit, poor_sleep, eating_habits and
+// so on. 91 of the check's questions can trigger one of these.
+//
+// Keep this list honest: if a category is retired from the template, or
+// loses its snippet in coach_message_templates, it stops producing a tip
+// and should come off the page too.
+const METHOD_FLAG_WATCHES = [
+  'The week’s habit was hard to stick to',
+  'Your sleep quality dipped',
+  'Mood or energy dipped',
+  'Stress has been running high',
+  'You rated the week low overall',
+  'Eating on autopilot rather than mindfully',
+  'Not hitting a protein serve at main meals',
+  'Guilt after an unplanned meal',
+  'Tracking is taking a mental toll',
+  'Water intake well under target',
+  'Training felt flat',
+  'Training fasted, without fuel beforehand',
+  'More drinks in the week than recommended',
+  'Not tracking your cycle',
+]
+
+// A real example, assembled the way the app does it: the coach's
+// `normal_template` wrapper with one category's reason and tip dropped
+// into it. Shown so the promise of "a tip" isn't abstract.
+const METHOD_TIP_EXAMPLE = {
+  reason: 'stress has been running high',
+  tip: 'Even 5 minutes of downtime a day can take the edge off.',
+}
+
 // What every package gets, whichever cell of the matrix you buy. Stated
 // once above the prices so the matrix itself only has to carry the one
 // thing that differs — whether I read your week and reply.
@@ -367,6 +401,7 @@ const METHOD_INCLUDED = [
   '24 downloadable guides you keep, from protein and carbs to eating out and sleep',
   'The women’s health bonus library: your cycle, iron, energy, menopause and bloodwork',
   'Weekly progress check-ins with photos, so you can see how far you’ve come',
+  'Automatic tips the same week, whenever your check-in flags something',
   'Choose your path: Plan and Swap, Track Serves, or Protein + Calories',
   'Yours for the full 91 days — one payment, no subscription',
 ]
@@ -381,7 +416,7 @@ const METHOD_MATRIX: {
   {
     label: 'Self-guided',
     replies: false,
-    repliesNote: 'No personal replies — you work through the 91 days on your own, at your own pace',
+    repliesNote: 'Automatic tips only — no personal reply from me, you work through the 91 days at your own pace',
     cells: [
       { price: '$249', weekly: '~$19 a week', joinCode: '6bvg7vhj' },
       { price: '$349', weekly: '~$27 a week', joinCode: 'jj7rw7mv' },
@@ -391,7 +426,7 @@ const METHOD_MATRIX: {
     label: 'Guided',
     replies: true,
     repliesNote:
-      'Personal replies — I read your weekly check-in and write back, every week for 91 days: feedback on your photos, habits, energy, sleep and hunger, answers to your questions, and a course-correct before a small slip turns into a big one',
+      'The automatic tips, plus a personal reply from me — I read your check-in and write back every week for 91 days: feedback on your photos, habits, energy, sleep and hunger, answers to your questions, and a course-correct before a small slip turns into a big one',
     highlight: true,
     cells: [
       { price: '$449', weekly: '~$35 a week', joinCode: 'aqql9gvq' },
@@ -970,6 +1005,68 @@ export function MethodPanel() {
           <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
             The lessons are what change things. That’s where you learn the why. Skip them and it’s just another plan you don’t understand, waiting to stop working. When it gets busy, and it will, don’t stop. Do your minimum day, watch the lesson, and keep going.
           </p>
+        </div>
+      </div>
+
+      {/* Your check-in writes back — the automated tips, on every package,
+          and the personal reply that only Guided adds on top. */}
+      <div className="mt-16 pt-16" style={{ borderTop: '1px solid rgba(33,26,23,0.08)' }}>
+        <p className="font-bold text-lg mb-2 text-center" style={{ fontFamily: HEAD }}>Your check-in writes back</p>
+        <p className="text-sm text-center mb-8" style={{ color: INK_SOFT, maxWidth: 620, marginLeft: 'auto', marginRight: 'auto' }}>
+          Every week you fill in a short progress check. It isn&apos;t a form that disappears into a folder — your
+          answers are read against the things I&apos;d look for myself, and if something stands out you get a tip
+          about it straight away.
+        </p>
+
+        <div className="mx-auto mb-8" style={{ maxWidth: 720 }}>
+          <p className="text-[10px] font-bold uppercase tracking-widest mb-3 text-center" style={{ color: BERRY }}>
+            What it watches for
+          </p>
+          <div className="flex flex-wrap gap-2 justify-center">
+            {METHOD_FLAG_WATCHES.map((w) => (
+              <span
+                key={w}
+                className="text-xs rounded-full px-3 py-1.5"
+                style={{ background: '#fff', border: '1px solid rgba(33,26,23,0.1)', color: INK_SOFT }}
+              >
+                {w}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* A real one, so "a tip" isn't abstract. */}
+        <div className="mx-auto rounded-2xl px-6 py-5 mb-8" style={{ background: '#fff', borderLeft: `3px solid ${BERRY}`, maxWidth: 620 }}>
+          <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: BERRY }}>For example</p>
+          <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
+            &ldquo;Hi Sarah, thanks for checking in. It looks like this week was a bit harder:{' '}
+            {METHOD_TIP_EXAMPLE.reason}. That&apos;s okay, as progress is never a straight line.{' '}
+            {METHOD_TIP_EXAMPLE.tip}&rdquo;
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          <div className="rounded-2xl p-6" style={{ background: '#fff', border: '1px solid rgba(33,26,23,0.08)' }}>
+            <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3" style={{ background: 'rgba(29,158,117,0.1)', color: BERRY }}>
+              Every package
+            </span>
+            <p className="font-bold text-base mb-2" style={{ fontFamily: HEAD }}>An automatic tip, same week</p>
+            <p className="text-sm leading-relaxed" style={{ color: INK_SOFT }}>
+              Self-guided and Guided both get this. Nothing to ask for and nothing to wait on — if something in your
+              answers stands out, the tip lands in your app with your check-in.
+            </p>
+          </div>
+          <div className="rounded-2xl p-6" style={{ background: BERRY_DEEP, color: '#fff' }}>
+            <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>
+              Guided only
+            </span>
+            <p className="font-bold text-base mb-2" style={{ fontFamily: HEAD }}>And then a reply from me</p>
+            <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.8)' }}>
+              On top of the tip, I read your check-in myself and write back — every week, for all 91 days. A tip can
+              tell you stress was high; only I can tell you what to do about it given everything else going on in
+              your week.
+            </p>
+          </div>
         </div>
       </div>
 
