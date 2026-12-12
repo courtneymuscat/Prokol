@@ -61,6 +61,13 @@ export async function GET() {
       .from('form_submissions')
       .select('id, client_id, submitted_at, viewed_by_coach')
       .eq('coach_id', coachId)
+      // Every other query here is scoped to clientIds, which getOrgForUser
+      // has already narrowed to the org the coach is currently in. This
+      // one matched on coach_id alone, so a coach who works across two
+      // orgs saw submissions from BOTH in whichever one she was looking
+      // at — a Court Nutrition client's intake form surfaced in Arete's
+      // activity feed, under Arete's branding.
+      .in('client_id', clientIds)
       .gte('submitted_at', sevenDaysAgo)
       .order('submitted_at', { ascending: false })
       .limit(30),
