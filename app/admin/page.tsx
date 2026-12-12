@@ -25,6 +25,8 @@ export default async function AdminOverviewPage() {
         <p className="text-sm text-zinc-500 mt-1">Prokol platform metrics</p>
       </div>
 
+      <DatabaseCapacityNotice clients={stats.total_coached_clients} />
+
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
@@ -140,6 +142,51 @@ export default async function AdminOverviewPage() {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * The "you asked to be reminded" notice.
+ *
+ * Measured on 2026-12-12: the database was 56 MB with 25 clients — 31 MB
+ * of fixed reference data (food database, exercises) plus ~158 kB per
+ * client, and Postgres caches 224 MB. So nothing reads from disk and the
+ * app costs almost no disk IO.
+ *
+ * That holds until the working set outgrows the cache. Raw rows alone
+ * wouldn't do it until ~1,200 clients, but history accumulates with time
+ * as well as headcount — a client logging food daily adds far more over a
+ * year than their first week suggests — so the real crossover lands
+ * earlier and depends on how active people are.
+ *
+ * Upgrading the compute add-on is the single fix: it raises both the
+ * cache and work_mem, the latter being what stops queries spilling to
+ * temp files (1.5 TB of those is what triggered Supabase's disk-IO
+ * warning). Thresholds are deliberately early — a prompt at 300 leaves
+ * room to act before anything is actually slow.
+ */
+function DatabaseCapacityNotice({ clients }: { clients: number }) {
+  if (clients < 300) return null
+  const urgent = clients >= 600
+  return (
+    <div
+      className={`rounded-xl border px-5 py-4 ${
+        urgent ? 'border-amber-500/40 bg-amber-500/10' : 'border-zinc-700 bg-zinc-900'
+      }`}
+    >
+      <p className={`text-sm font-semibold ${urgent ? 'text-amber-300' : 'text-zinc-200'}`}>
+        {urgent ? 'Upgrade the database compute add-on' : 'Worth planning the database upgrade'}
+      </p>
+      <p className="text-sm text-zinc-400 mt-1 leading-relaxed">
+        {clients.toLocaleString()} coached clients. Past roughly this point the working set stops fitting in the
+        database&apos;s memory cache, and queries start reading from disk for the first time. One step up on the
+        Supabase compute add-on fixes it, and also raises <code className="text-zinc-300">work_mem</code>, which is
+        what stops queries spilling to temp files.
+      </p>
+      <p className="text-xs text-zinc-500 mt-2">
+        Check Reports &rarr; Database &rarr; Disk IO in Supabase before and after, so you can see it worked.
+      </p>
     </div>
   )
 }
