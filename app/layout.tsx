@@ -128,6 +128,25 @@ window.addEventListener('error',function(ev){
 },true);
 }catch(e){}})();`
 
+// Sender.net universal snippet, pasted as supplied (account d2d58c5d809041).
+//
+// Inline in the root layout's <head>, as the last thing before </head>,
+// the same way BROWSER_GUARD above is injected into <body>. Nothing
+// conditional wraps it, so it runs on every rendered page whether or not
+// anyone is logged in.
+//
+// It runs exactly once per page view. The snippet also appears a second
+// time in the served HTML inside a self.__next_f.push(...) tag — that is
+// React's hydration payload carrying the tree as serialized data, not a
+// second copy being executed. React matches the existing <script> node on
+// hydration rather than re-creating it, and the root layout does not
+// re-render on client-side navigation.
+//
+// next/script with "beforeInteractive" was the other option, and is what
+// to reach for if this ever does need to run before hydration — but in the
+// App Router it emits the tag at the end of <body>, not in <head>.
+const SENDER_SCRIPT = `  (function (s, e, n, d, er) {    s['Sender'] = er;    s[er] = s[er] || function () {      (s[er].q = s[er].q || []).push(arguments)    }, s[er].l = 1 * new Date();    s[er].on = function(event, callback) {      s[er].listeners = s[er].listeners || {};      (s[er].listeners[event] = s[er].listeners[event] || []).push(callback);    };    var a = e.createElement(n),        m = e.getElementsByTagName(n)[0];    a.async = 1;    a.src = d;    m.parentNode.insertBefore(a, m)  })(window, document, 'script', 'https://cdn.sender.net/accounts_resources/universal.js', 'sender');  sender('d2d58c5d809041')`
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -175,6 +194,7 @@ export default async function RootLayout({
           favicon/title tags to silently lose to a duplicate before.
         */}
         <style dangerouslySetInnerHTML={{ __html: cssVars }} />
+        <script dangerouslySetInnerHTML={{ __html: SENDER_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: BROWSER_GUARD }} />
