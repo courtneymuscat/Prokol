@@ -22,6 +22,7 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
   const [newBenefits, setNewBenefits] = useState('')
   const [newBrandUrl, setNewBrandUrl] = useState('')
   const [newConsiderations, setNewConsiderations] = useState('')
+  const [librarySearch, setLibrarySearch] = useState('')
   const [addingCustom, setAddingCustom] = useState(false)
   const [saving, setSaving] = useState(false)
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
@@ -121,6 +122,25 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
 
   const assignedIds = new Set(assigned.map(a => a.supplement_id).filter(Boolean))
 
+  // Searching the library by name, and by what a supplement is FOR —
+  // typing "sleep" should surface magnesium even though the word isn't in
+  // its name. Name matches rank above benefit matches so the obvious
+  // answer to "magnes" is still the first row.
+  const q = librarySearch.trim().toLowerCase()
+  const visibleLibrary = !q
+    ? library
+    : library
+        .map(sup => {
+          const name = sup.name.toLowerCase()
+          if (name.startsWith(q)) return { sup, rank: 0 }
+          if (name.includes(q)) return { sup, rank: 1 }
+          if ((sup.benefits ?? '').toLowerCase().includes(q)) return { sup, rank: 2 }
+          return null
+        })
+        .filter((m): m is { sup: LibSupplement; rank: number } => m !== null)
+        .sort((a, b) => a.rank - b.rank)
+        .map(m => m.sup)
+
   if (loading) return <div className="py-10 text-center text-sm text-gray-400">Loading…</div>
 
   return (
@@ -161,8 +181,48 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
             </div>
           )}
 
+          <div className="relative">
+            <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              value={librarySearch}
+              onChange={e => setLibrarySearch(e.target.value)}
+              placeholder="Search by name, or what it's for…"
+              className="w-full text-sm border border-gray-200 rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {librarySearch && (
+              <button
+                onClick={() => setLibrarySearch('')}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            )}
+          </div>
+
+          {q && (
+            <p className="text-xs text-gray-400">
+              {visibleLibrary.length === 0
+                ? 'No matches'
+                : `${visibleLibrary.length} of ${library.length}`}
+            </p>
+          )}
+
           <div className="divide-y divide-gray-50 max-h-[480px] overflow-y-auto">
-            {library.map(sup => {
+            {q && visibleLibrary.length === 0 && (
+              <div className="py-8 text-center space-y-2">
+                <p className="text-sm text-gray-400">Nothing in the library matches &ldquo;{librarySearch.trim()}&rdquo;.</p>
+                <button
+                  onClick={() => { setNewName(librarySearch.trim()); setLibrarySearch(''); setAddingCustom(true) }}
+                  className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                >
+                  + Add it as a custom supplement
+                </button>
+              </div>
+            )}
+            {visibleLibrary.map(sup => {
               const isAssigned = assignedIds.has(sup.id)
               const isEditing = editingLibId === sup.id
 
