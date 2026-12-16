@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { PersonalNav, PersonalFooter } from '@/app/components/PersonalSiteShell'
 import { InquiryButton } from '@/app/components/InquiryForm'
 import { ServiceCards } from './ServiceNav'
+import { SenderScript } from './SenderScript'
 import { INK, INK_SOFT, BERRY, BERRY_DEEP, HEAD } from './services'
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ const dmSans = DM_Sans({
 export default function WorkWithMePage() {
   return (
     <div className={`${dmSans.variable} min-h-screen flex flex-col`} style={{ background: '#F6F3EF', fontFamily: 'var(--font-dm-sans,DM Sans,sans-serif)', color: INK }}>
+      <SenderScript />
       <PersonalNav active="work" />
 
       {/* ── Hero ────────────────────────────────────────────────────────── */}
