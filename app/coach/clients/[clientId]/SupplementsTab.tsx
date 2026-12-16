@@ -7,7 +7,16 @@ import { useState, useEffect, useRef } from 'react'
 type LibSupplement = {
   id: string; coach_id: string | null; name: string
   default_dosage: string | null; benefits: string | null; brand_url: string | null; considerations: string | null
+  created_at?: string | null
 }
+
+type LibrarySort = 'az' | 'newest' | 'oldest'
+
+const LIBRARY_SORTS: { value: LibrarySort; label: string }[] = [
+  { value: 'az', label: 'A–Z' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+]
 type ClientSupplement = {
   id: string; supplement_id: string | null; name: string
   dosage: string | null; benefits: string | null; brand_url: string | null; notes: string | null; considerations: string | null
@@ -23,6 +32,7 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
   const [newBrandUrl, setNewBrandUrl] = useState('')
   const [newConsiderations, setNewConsiderations] = useState('')
   const [librarySearch, setLibrarySearch] = useState('')
+  const [librarySort, setLibrarySort] = useState<LibrarySort>('az')
   const [addingCustom, setAddingCustom] = useState(false)
   const [saving, setSaving] = useState(false)
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
@@ -126,10 +136,27 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
   // typing "sleep" should surface magnesium even though the word isn't in
   // its name. Name matches rank above benefit matches so the obvious
   // answer to "magnes" is still the first row.
+  // The API orders by created_at, but its dedupe-by-name pass rebuilds the
+  // list and scrambles that order on the way through, so the library
+  // arrived in no meaningful sequence at all. Sorting here fixes it and
+  // gives the coach the choice.
+  //
+  // A–Z is the default: this is a list you come to looking for a specific
+  // supplement. Newest is for finding the one you just added.
+  const sortedLibrary = [...library].sort((a, b) => {
+    if (librarySort === 'az') return a.name.localeCompare(b.name)
+    const at = a.created_at ? Date.parse(a.created_at) : 0
+    const bt = b.created_at ? Date.parse(b.created_at) : 0
+    // Same-day additions have nothing to separate them, so fall back to
+    // name rather than letting them shuffle between renders.
+    if (at === bt) return a.name.localeCompare(b.name)
+    return librarySort === 'newest' ? bt - at : at - bt
+  })
+
   const q = librarySearch.trim().toLowerCase()
   const visibleLibrary = !q
-    ? library
-    : library
+    ? sortedLibrary
+    : sortedLibrary
         .map(sup => {
           const name = sup.name.toLowerCase()
           if (name.startsWith(q)) return { sup, rank: 0 }
@@ -202,13 +229,36 @@ export default function SupplementsTab({ clientId }: { clientId: string }) {
             )}
           </div>
 
-          {q && (
+          <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-gray-400">
-              {visibleLibrary.length === 0
-                ? 'No matches'
-                : `${visibleLibrary.length} of ${library.length}`}
+              {q
+                ? (visibleLibrary.length === 0 ? 'No matches' : `${visibleLibrary.length} of ${library.length}`)
+                : `${library.length} supplements`}
             </p>
-          )}
+            {/* Sorting is pointless while a search is ranking by relevance,
+                so it steps out of the way rather than fighting it. */}
+            {!q && (
+              <div className="flex items-center gap-1">
+                <span className="text-xs text-gray-400">Sort</span>
+                <div className="flex rounded-lg border border-gray-200 overflow-hidden">
+                  {LIBRARY_SORTS.map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setLibrarySort(opt.value)}
+                      aria-pressed={librarySort === opt.value}
+                      className={`px-2.5 py-1 text-xs font-medium transition-colors ${
+                        librarySort === opt.value
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-white text-gray-600 hover:bg-gray-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="divide-y divide-gray-50 max-h-[480px] overflow-y-auto">
             {q && visibleLibrary.length === 0 && (
