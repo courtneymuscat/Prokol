@@ -914,8 +914,9 @@ function WeightFullChart({ logs }: { logs: WeightLog[] }) {
     + ` L ${WC_PAD.left.toFixed(1)} ${(WC_PAD.top + WC_IH).toFixed(1)} Z`
 
   const labelCount = Math.min(6, display.length)
-  const labelStep = Math.floor((display.length - 1) / Math.max(labelCount - 1, 1)) || 1
-  const labelIndices = Array.from({ length: labelCount }, (_, k) => Math.min(k * labelStep, display.length - 1))
+  // Spread labels evenly across the whole range so the last point always gets one.
+  const labelIndices = Array.from(new Set(Array.from({ length: labelCount }, (_, k) =>
+    Math.round((k * (display.length - 1)) / Math.max(labelCount - 1, 1)))))
   const yTicks = [0, 0.33, 0.67, 1].map(t => yMin + t * (yMax - yMin))
 
   const delta = display[display.length - 1].value - display[0].value
@@ -923,10 +924,11 @@ function WeightFullChart({ logs }: { logs: WeightLog[] }) {
   const color = delta <= 0 ? '#22c55e' : '#f87171'
 
   function handleMouseMove(e: React.MouseEvent<SVGSVGElement>) {
-    const rect = svgRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const scaleX = WC_W / rect.width
-    const mouseX = (e.clientX - rect.left) * scaleX - WC_PAD.left
+    // The SVG keeps its aspect ratio and is centred, so map the cursor through
+    // the SVG's own transform rather than assuming it fills the element's width.
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return
+    const mouseX = (e.clientX - ctm.e) / ctm.a - WC_PAD.left
     const idx = Math.max(0, Math.min(display.length - 1, Math.round((mouseX / WC_IW) * (display.length - 1))))
     const p = display[idx]
     setTooltip({ x: toX(idx), y: toY(p.value), value: `${p.value.toFixed(1)} ${unit}`, date: fmtShortDate(p.date) })

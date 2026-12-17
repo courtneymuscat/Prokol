@@ -121,19 +121,19 @@ export default function WeightChart({ initialLogs = [] }: { initialLogs?: Initia
 
   // X axis labels — show up to 6 evenly spaced
   const labelCount = Math.min(6, display.length)
-  const labelStep = Math.floor((display.length - 1) / (labelCount - 1)) || 1
-  const labelIndices = Array.from({ length: labelCount }, (_, k) =>
-    Math.min(k * labelStep, display.length - 1)
-  )
+  const labelIndices = Array.from(new Set(Array.from({ length: labelCount }, (_, k) =>
+    Math.round((k * (display.length - 1)) / Math.max(labelCount - 1, 1))
+  )))
 
   // Y axis labels — 4 ticks
   const yTicks = [0, 0.33, 0.67, 1].map((t) => yMin + t * (yMax - yMin))
 
   function handleMouseMove(e: React.MouseEvent<SVGSVGElement>) {
-    const rect = svgRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const scaleX = CHART_W / rect.width
-    const mouseX = (e.clientX - rect.left) * scaleX - PAD.left
+    // The SVG keeps its aspect ratio and is centred, so map the cursor through
+    // the SVG's own transform rather than assuming it fills the element's width.
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return
+    const mouseX = (e.clientX - ctm.e) / ctm.a - PAD.left
     const idx = Math.round((mouseX / INNER_W) * (display.length - 1))
     const clamped = Math.max(0, Math.min(display.length - 1, idx))
     const p = display[clamped]
