@@ -139,14 +139,14 @@ export default async function SubmissionDetailPage({ params }: Ctx) {
       .eq('submission_id', submissionId),
     admin.from('profiles').select('email, full_name').eq('id', sub.client_id).single(),
     admin.from('forms').select('title').eq('id', sub.form_id).single(),
-    admin.from('form_questions').select('id, label, description, type, order_index').eq('form_id', sub.form_id).order('order_index'),
+    admin.from('form_questions').select('id, label, description, type, order_index, options').eq('form_id', sub.form_id).order('order_index'),
   ])
 
   // Build a map of answered question IDs
   const answeredMap = Object.fromEntries((answers ?? []).map((a) => [a.question_id, a.value]))
 
   // Merge: use all questions from the form, attaching answers where they exist
-  type MergedRow = { question_id: string; label: string; description: string | null; type: string; order_index: number; value: string | null; answered: boolean }
+  type MergedRow = { question_id: string; label: string; description: string | null; type: string; order_index: number; value: string | null; answered: boolean; optionCount: number }
   const sorted: MergedRow[] = (allQuestions ?? []).map((q) => ({
     question_id: q.id,
     label: q.label,
@@ -155,7 +155,21 @@ export default async function SubmissionDetailPage({ params }: Ctx) {
     order_index: q.order_index,
     value: answeredMap[q.id] ?? null,
     answered: q.id in answeredMap,
+    optionCount: Array.isArray(q.options) ? q.options.length : 0,
   }))
+
+  // How many options were ticked on a multi-select question, e.g. "4/15".
+  function tickedCount(row: MergedRow): string | null {
+    if (row.type !== 'checkbox' || row.optionCount === 0) return null
+    let n = 0
+    if (row.value) {
+      try {
+        const arr = JSON.parse(row.value)
+        n = Array.isArray(arr) ? arr.length : 1
+      } catch { n = 1 }
+    }
+    return `${n}/${row.optionCount}`
+  }
 
   return (
     <div className="flex-1 flex flex-col print:bg-white">
@@ -191,7 +205,14 @@ export default async function SubmissionDetailPage({ params }: Ctx) {
         )}
         {sorted.map((a, i) => (
           <div key={i} className="bg-white rounded-2xl border p-5 space-y-2">
-            <p className="text-sm font-semibold text-gray-800">{a.label}</p>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm font-semibold text-gray-800">{a.label}</p>
+              {tickedCount(a) && (
+                <span className="shrink-0 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full px-2.5 py-0.5">
+                  {tickedCount(a)}
+                </span>
+              )}
+            </div>
             {a.description && (
               <p className="text-xs text-gray-400 leading-relaxed">{a.description}</p>
             )}
