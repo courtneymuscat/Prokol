@@ -52,15 +52,15 @@ const COACHING_TIERS = [
   {
     tag: 'One-off · no ongoing commitment',
     title: 'One-off Plan',
-    price: '$397',
+    price: '$497',
     priceNote: 'AUD from, one-off, paid upfront',
     desc: 'Clear answers and a plan built around you, without ongoing support — for anyone happy to run with it on their own.',
     points: [
       'A discovery call to choose your support',
-      'A detailed symptom analysis form + 5-day food log',
-      'My analysis of everything you send',
-      'A detailed 1:1 call explaining what I found',
-      'Your plan in the Prokol app 2 to 3 business days later',
+      'My analysis of your intake form / symptom analysis, 5-day food log (and bloods if you choose)',
+      'A detailed 1:1 call explaining your analysis and what I found',
+      'A detailed written summary of the call',
+      'Your plan in the Prokol app 2 to 3 business days later: a complete protocol with meals, supplements (if required), any lifestyle considerations and advice on talking to your doctor',
     ],
     bestFor: 'Best for: you want clear answers and a plan, and you’re happy to run with it.',
     button: 'Enquire about the One-off Plan',
@@ -74,13 +74,15 @@ const COACHING_TIERS = [
     desc: '12 weeks of 1:1 coaching to find what may be contributing to how you feel, and work on it — with your plan adjusted week by week as you go.',
     points: [
       'Everything in the One-off Plan, plus:',
-      'Weekly 30-min calls for 12 weeks, with a written summary after each',
-      'Weekly check-ins + messaging in the app',
+      '12 calls in 12 weeks (your initial analysis call, then 11 weekly 30-min calls)',
+      'A weekly check-in questionnaire you complete before each call',
+      'A detailed written overview of what’s next after each call',
       'Your plan adjusted as you progress',
+      'Messaging 24/7 in the app (I reply on your call day)',
       'Cycle-informed fuelling + supplement suggestions',
     ],
     bestFor: 'Best for: symptoms to untangle, and you want weekly support to fix them.',
-    footnote: 'After your 12 weeks: keep going on Continuation at $497 a month, for as long as you need.',
+    footnote: 'After your 12 weeks: keep going on Continuation at $447 a month, for as long as you need.',
     button: 'Enquire about the Full Reset',
     service: '1:1 Coaching — Full Reset',
     highlight: true,
@@ -88,15 +90,16 @@ const COACHING_TIERS = [
   {
     tag: 'After your Full Reset',
     title: 'Continuation',
-    price: '$497',
+    price: '$447',
     priceNote: '/ month AUD — cancel with 14 days’ notice',
     desc: 'For clients who’ve finished their 12-week Full Reset and want to keep going, with less contact but the same accountability.',
     points: [
-      'Fortnightly 30-minute calls, with a written summary after each one',
+      'Fortnightly 30-minute calls, so less contact time and a lower monthly price',
+      'A detailed written summary after each call',
       'Weekly check-ins in the app',
-      'Messaging in the Prokol app, replies within 2 business days',
+      'Messaging 24/7 in the app (I reply on your call day)',
       'Your plan tweaked as you go',
-      'Optional bloods retest, $483',
+      'Optional blood retest + analysis, $483',
     ],
     bestFor: 'Best for: your foundations are steady and you want support while we work on the next phase.',
     requires: 'Only available after the Full Reset — if you haven’t done it yet, start there first',
@@ -129,9 +132,9 @@ const BLOODS_OPTIONS = [
 // Support crossed with bloods. Rows follow COACHING_TIERS; cells follow
 // BLOODS_OPTIONS. Continuation is priced monthly, so it spans instead.
 const PRICING_MATRIX: { label: string; cells?: string[]; span?: string; highlight?: boolean }[] = [
-  { label: 'One-off Plan', cells: ['$397', '$596', '$880'] },
+  { label: 'One-off Plan', cells: ['$497', '$696', '$980'] },
   { label: 'Full Reset (12 weeks)', cells: ['$2,514', '$2,713', '$2,997'], highlight: true },
-  { label: 'Continuation', span: '$497/mo — after your Full Reset: fortnightly calls + weekly check-ins. Optional bloods retest $483.' },
+  { label: 'Continuation', span: '$447/mo — after your Full Reset: fortnightly calls, so less contact time and a lower monthly price. A blood retest + analysis is $483.' },
 ]
 
 const HOW_IT_WORKS = [
@@ -139,8 +142,8 @@ const HOW_IT_WORKS = [
   { n: '02', t: 'Sign up + onboarding', d: 'Your welcome steps unlock in the Prokol app. You complete your detailed symptom analysis form, then log your food for 5 days.' },
   { n: '03', t: 'Your bloods (if you’ve chosen them)', d: 'Previously ordered bloods: you upload your results, no older than 3 months. If I order them for you: you get your request and the Bloodwork Manual, then have them drawn in week 1.' },
   { n: '04', t: 'My analysis', d: 'I look at your symptoms, food log, training and bloods together.' },
-  { n: '05', t: 'Your 1:1 call + your plan', d: 'Full Reset: weekly 30-min calls, check-ins and messaging for 12 weeks. Continuation: fortnightly calls and check-ins after the Reset. One-off Plan: you’re set — book a follow-up call ($129) any time.' },
-  { n: '06', t: 'What happens next', d: 'Around day 8 to 10, I walk you through everything I found. Your plan lands in the app 2 to 3 business days after the call.' },
+  { n: '05', t: 'Your 1:1 call + your plan', d: 'Once I receive your results and symptom analysis form, I walk you through everything I found, plus the complete written analysis so you understand your body (allow up to 5 to 7 business days once received before your call is booked). Your plan lands in the app 2 to 3 business days after the call.' },
+  { n: '06', t: 'What happens next', d: 'Full Reset: 12 calls over 12 weeks, a check-in before each call and a detailed overview of what’s next after each. Continuation: fortnightly calls + check-ins after the Reset. One-off Plan: you’re set — book a follow-up call ($189) any time.' },
 ]
 
 // An add-on either has one price (`price` + `priceNote`) or several
@@ -165,15 +168,8 @@ const COACHING_ADDONS: {
     ],
     desc: 'Three equal monthly payments instead of paying upfront.',
   },
-  { title: 'Follow-up call', price: '$129', priceNote: 'per call', desc: 'A question or a tweak later on, on any option.' },
-  {
-    title: 'Plan change',
-    rows: [
-      { price: '$99', label: 'small update' },
-      { price: '$199', label: 'full rebuild' },
-    ],
-    desc: 'A small adjustment to your existing plan, or a full rebuild from scratch.',
-  },
+  { title: 'Follow-up call', price: '$189', priceNote: 'per call', desc: 'The call, a detailed written summary and any plan updates, no extra fees.' },
+  { title: 'New plan build', price: '$199', priceNote: 'per plan', desc: 'Only if you need a completely new plan, e.g. for an event.' },
 ]
 
 // The decision the discovery call actually turns on, drawn the way it is
@@ -184,7 +180,7 @@ const SUPPORT_FLOW = {
   no: {
     title: 'One-off Plan',
     body: 'You’re set. Book a follow-up call any time.',
-    then: 'Changed your mind? Upgrade within 3 weeks and your One-off fee comes off.',
+    then: 'Changed your mind? Upgrade within 3 weeks and your One-off fee comes off the Reset price.',
   },
   yes: {
     title: 'Full Reset (12 weeks)',
@@ -335,7 +331,7 @@ const GYM_FLAG_HANDLING = [
 const GYM_ADDONS = [
   {
     title: 'Personalised 1:1',
-    price: 'from $397',
+    price: 'from $497',
     priceNote: 'the member pays',
     desc: 'Nutrition plans with or without bloods, cycle and bloodwork education, and the 12-week Full Reset from $2,997.',
   },
