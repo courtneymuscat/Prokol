@@ -314,11 +314,20 @@ export async function login(prevState: AuthState, formData: FormData): Promise<A
 
   // Check if onboarding has been completed
   if (data.session?.user) {
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('onboarding_completed, user_type, subscription_tier, is_suspended, suspended_reason')
       .eq('id', data.session.user.id)
-      .single()
+      .maybeSingle()
+
+    // A failed read is not a missing profile. When the database is slow or
+    // restarting, treating it as missing sent a coach to client onboarding
+    // and tried to reset their account to a client one. Stop and let them retry.
+    if (profileError) {
+      console.error('login: profile read failed', profileError)
+      await supabase.auth.signOut()
+      return { error: 'We couldn\'t load your account just now. Please wait a minute and try again.' }
+    }
 
     // Suspended accounts cannot log in
     if (profile?.is_suspended) {
@@ -331,7 +340,8 @@ export async function login(prevState: AuthState, formData: FormData): Promise<A
       const admin = createAdminClient()
       await admin.from('profiles').upsert(
         { id: data.session.user.id, email: data.session.user.email, user_type: 'individual', role: 'client' },
-        { onConflict: 'id' }
+        // Never overwrite a row that does exist: only fill the gap.
+        { onConflict: 'id', ignoreDuplicates: true }
       )
       redirect('/onboarding')
     }
